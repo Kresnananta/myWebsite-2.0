@@ -1,46 +1,42 @@
-# Astro Starter Kit: Basics
+# Portfolio — Astro 7 + Svelte 5 + Tailwind CSS v4
+
+Minimal, dark-only portfolio built with Astro, Svelte 5 islands, Tailwind CSS v4, and Vite.
+
+## Editing Your Content
+
+- **Profile, Links, Stack & Experience**: edit [`src/data/site.ts`](src/data/site.ts)
+- **Project Case Studies**: add or edit Markdown files in [`src/content/projects/`](src/content/projects/) (validated by [`src/content.config.ts`](src/content.config.ts))
+- **Site Domain**: update `site` in [`astro.config.mjs`](astro.config.mjs)
+
+## Local Development
 
 ```sh
-pnpm create astro@latest -- --template basics
+pnpm install
+pnpm dev
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+For background dev server management (per `AGENTS.md`):
 
-## 🚀 Project Structure
-
-Inside of your Astro project, you'll see the following folders and files:
-
-```text
-/
-├── public/
-│   └── favicon.svg
-├── src
-│   ├── assets
-│   │   └── astro.svg
-│   ├── components
-│   │   └── Welcome.astro
-│   ├── layouts
-│   │   └── Layout.astro
-│   └── pages
-│       └── index.astro
-└── package.json
+```sh
+astro dev --background
+astro dev status
+astro dev logs
+astro dev stop
 ```
 
-To learn more about the folder structure of an Astro project, refer to [our guide on project structure](https://docs.astro.build/en/basics/project-structure/).
+Production build & preview:
 
-## 🧞 Commands
+```sh
+pnpm build
+pnpm preview
+```
 
-All commands are run from the root of the project, from a terminal:
+## Deploying to GitHub Pages (Custom Domain)
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `pnpm install`             | Installs dependencies                            |
-| `pnpm dev`             | Starts local dev server at `localhost:4321`      |
-| `pnpm build`           | Build your production site to `./dist/`          |
-| `pnpm preview`         | Preview your build locally, before deploying     |
-| `pnpm astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `pnpm astro -- --help` | Get help using the Astro CLI                     |
+This repository includes [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) for automated deployment to GitHub Pages.
 
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+1. Update `site` in [`astro.config.mjs`](astro.config.mjs) to match your custom domain (e.g. `https://yourdomain.com`).
+2. In your GitHub repository, open **Settings → Pages**:
+   - Set **Source** to **GitHub Actions**.
+   - Under **Custom domain**, enter your domain (or add a `public/CNAME` file containing your domain) and enable **Enforce HTTPS**.
+3. Push to `main` to trigger the build and deploy workflow.

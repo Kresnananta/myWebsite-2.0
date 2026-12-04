@@ -1,0 +1,157 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort(
+    (a, b) => a.data.order - b.data.order || b.data.year.localeCompare(a.data.year)
+  );
+
+  return projects.map((project, index) => ({
+    params: { id: project.id },
+    props: {
+      project,
+      prevProject: index > 0 ? projects[index - 1] : null,
+      nextProject: index < projects.length - 1 ? projects[index + 1] : null,
+    },
+  }));
+}
+
+const { project, prevProject, nextProject } = Astro.props;
+const { Content } = await render(project);
+---
+
+<BaseLayout
+  title={project.data.title}
+  description={project.data.summary}
+  canonicalPath={`/projects/${project.id}`}
+  ogType="article"
+>
+  <div class="pt-12 pb-16 sm:pt-16">
+    <a
+      href="/#work"
+      class="inline-flex items-center gap-2 font-mono text-xs text-ink-muted transition-colors hover:text-ink"
+    >
+      <span aria-hidden="true">←</span>
+      <span>Back to work</span>
+    </a>
+
+    <header class="mt-8">
+      <p class="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs tracking-[0.1em] text-ink-subtle uppercase tabular-nums">
+        <span>{project.data.year}</span>
+        <span aria-hidden="true">·</span>
+        <span>{project.data.category}</span>
+        <span aria-hidden="true">·</span>
+        <span>{project.data.role}</span>
+      </p>
+
+      <h1 class="mt-4 text-2xl font-medium tracking-[-0.02em] leading-[1.2] text-ink sm:text-4xl">
+        {project.data.title}
+      </h1>
+
+      <p class="mt-4 max-w-[42rem] text-base leading-7 text-ink-muted">
+        {project.data.summary}
+      </p>
+    </header>
+
+    <dl class="mt-8 divide-y divide-border border-y border-border">
+      <div class="grid grid-cols-1 gap-1.5 py-4 sm:grid-cols-[9rem_1fr] sm:gap-6">
+        <dt class="font-mono text-xs tracking-[0.08em] text-ink-subtle uppercase">Outcome</dt>
+        <dd class="text-sm leading-6 text-ink">{project.data.outcome}</dd>
+      </div>
+
+      <div class="grid grid-cols-1 gap-1.5 py-4 sm:grid-cols-[9rem_1fr] sm:gap-6">
+        <dt class="font-mono text-xs tracking-[0.08em] text-ink-subtle uppercase">Stack</dt>
+        <dd class="font-mono text-xs leading-6 text-ink-muted">
+          {project.data.stack.join(' · ')}
+        </dd>
+      </div>
+
+      {
+        (project.data.liveUrl || project.data.repoUrl) && (
+          <div class="grid grid-cols-1 gap-1.5 py-4 sm:grid-cols-[9rem_1fr] sm:gap-6">
+            <dt class="font-mono text-xs tracking-[0.08em] text-ink-subtle uppercase">Links</dt>
+            <dd class="flex flex-wrap items-center gap-5 font-mono text-xs">
+              {project.data.liveUrl && (
+                <a
+                  href={project.data.liveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-ink underline decoration-border-strong underline-offset-4 transition-colors hover:decoration-accent"
+                >
+                  Live deployment ↗
+                </a>
+              )}
+              {project.data.repoUrl && (
+                <a
+                  href={project.data.repoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-ink underline decoration-border-strong underline-offset-4 transition-colors hover:decoration-accent"
+                >
+                  Source repository ↗
+                </a>
+              )}
+            </dd>
+          </div>
+        )
+      }
+    </dl>
+
+    {
+      project.data.cover && (
+        <figure class="mt-8 overflow-hidden border border-border bg-surface">
+          <Image
+            src={project.data.cover}
+            alt={project.data.title}
+            class="h-auto w-full object-cover"
+          />
+        </figure>
+      )
+    }
+
+    <article class="prose-technical mt-10">
+      <Content />
+    </article>
+
+    {
+      (prevProject || nextProject) && (
+        <nav
+          aria-label="Project navigation"
+          class="mt-14 grid grid-cols-1 gap-4 border-t border-border pt-8 sm:grid-cols-2"
+        >
+          {prevProject ? (
+            <a
+              href={`/projects/${prevProject.id}`}
+              class="group border border-border p-4 transition-colors hover:border-border-strong hover:bg-surface"
+            >
+              <span class="font-mono text-[11px] tracking-[0.08em] text-ink-subtle uppercase">
+                ← Previous
+              </span>
+              <span class="mt-1.5 block text-sm font-medium text-ink group-hover:text-accent">
+                {prevProject.data.title}
+              </span>
+            </a>
+          ) : (
+            <div />
+          )}
+
+          {nextProject && (
+            <a
+              href={`/projects/${nextProject.id}`}
+              class="group border border-border p-4 text-left transition-colors hover:border-border-strong hover:bg-surface sm:text-right"
+            >
+              <span class="font-mono text-[11px] tracking-[0.08em] text-ink-subtle uppercase">
+                Next →
+              </span>
+              <span class="mt-1.5 block text-sm font-medium text-ink group-hover:text-accent">
+                {nextProject.data.title}
+              </span>
+            </a>
+          )}
+        </nav>
+      )
+    }
+  </div>
+</BaseLayout>

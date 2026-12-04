@@ -1,0 +1,49 @@
+---
+import { HERO, SITE, SOCIAL_LINKS } from '../../data/site';
+import CopyEmail from '../svelte/CopyEmail.svelte';
+
+const externalSocials = SOCIAL_LINKS.filter((link) => !link.href.startsWith('mailto:'));
+---
+
+<section class="pt-16 pb-14 sm:pt-24 sm:pb-16">
+  <p class="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs tracking-[0.12em] text-ink-subtle uppercase">
+    <span>{SITE.location}</span>
+    <span aria-hidden="true">·</span>
+    <span>{SITE.availability}</span>
+  </p>
+
+  <h1 class="mt-5 text-3xl font-medium tracking-[-0.025em] leading-[1.15] text-ink sm:text-[2.5rem]">
+    {SITE.name}
+    <span class="mt-1 block text-ink-muted">{HERO.headline}</span>
+  </h1>
+
+  <p class="mt-5 max-w-[38rem] text-[15px] leading-7 text-ink-muted sm:text-base">
+    {HERO.summary}
+  </p>
+
+  <div class="mt-8 flex flex-wrap items-center gap-3">
+    <a
+      href="#work"
+      class="bg-ink px-4 py-2.5 font-mono text-xs text-bg transition-colors hover:bg-ink/90"
+    >
+      Selected work ↓
+    </a>
+
+    <CopyEmail email={SITE.email} client:idle />
+
+    <div class="flex items-center gap-4 sm:ml-2">
+      {
+        externalSocials.map((link) => (
+          <a
+            href={link.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="font-mono text-xs text-ink-muted underline decoration-border-strong underline-offset-4 transition-colors hover:text-ink hover:decoration-accent"
+          >
+            {link.label}
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</section>

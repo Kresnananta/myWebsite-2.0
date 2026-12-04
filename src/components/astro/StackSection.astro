@@ -1,0 +1,21 @@
+---
+import { CAPABILITIES } from '../../data/site';
+import SectionRail from './SectionRail.astro';
+---
+
+<SectionRail id="stack" index="02" label="STACK">
+  <div class="divide-y divide-border border-y border-border">
+    {
+      CAPABILITIES.map((group) => (
+        <div class="grid grid-cols-1 gap-2 py-5 sm:grid-cols-[12rem_1fr] sm:gap-6">
+          <h3 class="font-mono text-xs tracking-[0.08em] text-ink uppercase">
+            {group.domain}
+          </h3>
+          <p class="text-sm leading-relaxed text-ink-muted">
+            {group.items.join(' · ')}
+          </p>
+        </div>
+      ))
+    }
+  </div>
+</SectionRail>

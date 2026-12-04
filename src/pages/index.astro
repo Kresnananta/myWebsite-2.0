@@ -1,11 +1,37 @@
 ---
-import Welcome from '../components/Welcome.astro';
-import Layout from '../layouts/Layout.astro';
+import { getCollection } from 'astro:content';
+import ContactSection from '../components/astro/ContactSection.astro';
+import ExperienceSection from '../components/astro/ExperienceSection.astro';
+import Hero from '../components/astro/Hero.astro';
+import SectionRail from '../components/astro/SectionRail.astro';
+import StackSection from '../components/astro/StackSection.astro';
+import ProjectFilter, { type ProjectSummary } from '../components/svelte/ProjectFilter.svelte';
+import BaseLayout from '../layouts/BaseLayout.astro';
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort(
+  (a, b) => a.data.order - b.data.order || b.data.year.localeCompare(a.data.year)
+);
+
+const projectItems: ProjectSummary[] = projects.map((project) => ({
+  id: project.id,
+  title: project.data.title,
+  summary: project.data.summary,
+  year: project.data.year,
+  role: project.data.role,
+  category: project.data.category,
+  stack: project.data.stack,
+  outcome: project.data.outcome,
+}));
 ---
 
-<Layout>
-	<Welcome />
-</Layout>
+<BaseLayout canonicalPath="/">
+  <Hero />
+
+  <SectionRail id="work" index="01" label="WORK">
+    <ProjectFilter projects={projectItems} client:idle />
+  </SectionRail>
+
+  <StackSection />
+  <ExperienceSection />
+  <ContactSection />
+</BaseLayout>

@@ -1,0 +1,39 @@
+---
+import { SITE, SOCIAL_LINKS } from '../../data/site';
+import CopyEmail from '../svelte/CopyEmail.svelte';
+import SectionRail from './SectionRail.astro';
+---
+
+<SectionRail id="contact" index="04" label="CONTACT">
+  <p class="max-w-[36rem] text-[15px] leading-7 text-ink-muted">
+    Available for full-time engineering roles and scoped freelance work across
+    full-stack web systems and applied AI pipelines. Direct email is the fastest
+    way to reach me.
+  </p>
+
+  <div class="mt-6 flex flex-wrap items-center gap-3">
+    <CopyEmail email={SITE.email} label="Copy email" client:idle />
+
+    <a
+      href={`mailto:${SITE.email}`}
+      class="border border-border px-3.5 py-2.5 font-mono text-xs text-ink-muted transition-colors hover:border-border-strong hover:text-ink"
+    >
+      {SITE.email}
+    </a>
+  </div>
+
+  <div class="mt-6 flex flex-wrap items-center gap-5">
+    {
+      SOCIAL_LINKS.filter((link) => !link.href.startsWith('mailto:')).map((link) => (
+        <a
+          href={link.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="font-mono text-xs text-ink-muted underline decoration-border-strong underline-offset-4 transition-colors hover:text-ink hover:decoration-accent"
+        >
+          {link.label} ↗
+        </a>
+      ))
+    }
+  </div>
+</SectionRail>
