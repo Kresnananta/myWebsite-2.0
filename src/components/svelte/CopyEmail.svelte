@@ -2,12 +2,25 @@
   interface Props {
     email: string;
     label?: string;
+    variant?: 'primary' | 'secondary';
+    compact?: boolean;
   }
 
-  let { email, label = 'Copy email' }: Props = $props();
+  let {
+    email,
+    label = 'Copy email',
+    variant = 'secondary',
+    compact = false,
+  }: Props = $props();
 
   let status = $state<'idle' | 'copied' | 'error'>('idle');
   let timer: ReturnType<typeof setTimeout> | undefined;
+
+  $effect(() => {
+    return () => {
+      if (timer) clearTimeout(timer);
+    };
+  });
 
   async function copyEmail() {
     if (timer) clearTimeout(timer);
@@ -28,17 +41,48 @@
 <button
   type="button"
   onclick={copyEmail}
-  aria-label={`Copy email address ${email}`}
-  class="inline-flex cursor-pointer items-center gap-2 border border-border-strong bg-surface px-3.5 py-2.5 font-mono text-xs text-ink transition-colors hover:border-ink-subtle hover:bg-surface-hover"
+  class={compact
+    ? 'inline-flex h-9 min-w-[5.75rem] cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-border-strong bg-surface px-3 text-xs font-medium text-ink shadow-[inset_0_1px_0_rgb(255_255_255/0.06)] transition-colors duration-150 hover:bg-surface-hover active:scale-[0.98]'
+    : variant === 'primary'
+      ? 'inline-flex h-10 min-w-[8rem] cursor-pointer items-center justify-center gap-2 rounded-lg bg-ink px-4 text-sm font-medium text-bg transition-colors duration-150 hover:bg-ink/90 active:scale-[0.98]'
+      : 'inline-flex h-10 min-w-[8rem] cursor-pointer items-center justify-center gap-2 rounded-lg border border-border-strong bg-surface px-4 text-sm font-medium text-ink shadow-[inset_0_1px_0_rgb(255_255_255/0.06)] transition-colors duration-150 hover:bg-surface-hover active:scale-[0.98]'}
 >
   {#if status === 'copied'}
-    <span class="text-accent" aria-hidden="true">✓</span>
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      class="text-accent"
+      aria-hidden="true"
+    >
+      <path d="M20 6 9 17l-5-5" />
+    </svg>
     <span>Copied</span>
   {:else if status === 'error'}
     <span class="text-accent" aria-hidden="true">!</span>
-    <span>Use mailto</span>
+    <span>Use email</span>
   {:else}
-    <span>{label}</span>
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.75"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      class="text-ink-subtle"
+      aria-hidden="true"
+    >
+      <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+      <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+    </svg>
+    <span>{label}<span class="sr-only"> ({email})</span></span>
   {/if}
 </button>
 <span class="sr-only" aria-live="polite">

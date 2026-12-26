@@ -4,7 +4,9 @@ export interface NavLink {
 }
 
 export interface SocialLink {
+  id: 'github' | 'linkedin' | 'email';
   label: string;
+  handle?: string;
   href: string;
 }
 
@@ -28,67 +30,65 @@ export interface ExperienceItem {
 export const SITE = {
   name: 'Kresnananta',
   handle: 'kresnananta',
-  role: 'Full-Stack Developer & AI Engineer',
+  role: 'Full-stack developer & AI engineer',
   location: 'Indonesia (UTC+7)',
   email: 'akresnaananta@gmail.com',
-  availability: 'Open to full-time roles & select freelance contracts',
   description:
-    'Full-Stack Developer and AI Engineer building reliable web applications, LLM workflows, and developer tools.',
-  // Optional: add a URL to your CV/Resume PDF (e.g. '/resume.pdf'). Leave empty to hide the link.
-  resumeUrl: '',
+    'Full-stack developer and AI engineer building production web applications, retrieval pipelines, and developer tools.',
+  // Optional: path or URL to your CV/Resume PDF (e.g. '/resume.pdf').
+  resumeUrl: '/resume.pdf',
 } as const;
 
 export const HERO = {
-  headline: 'Full-Stack Developer & AI Engineer.',
-  summary:
-    'I design and build production web systems and practical AI pipelines—from typed APIs and responsive interfaces to retrieval, evaluation, and deployment.',
+  headline: 'Full-stack developer & AI engineer',
+  intro:
+    'I design and build production web applications and practical AI pipelines—typed APIs, fast interfaces, grounded retrieval, and automated evals. Based in Indonesia (UTC+7), available for full-time roles and select freelance work.',
 } as const;
 
 export const NAV_LINKS: NavLink[] = [
-  { label: 'Work', href: '/#work' },
-  { label: 'Stack', href: '/#stack' },
+  { label: 'Projects', href: '/projects/' },
   { label: 'Experience', href: '/#experience' },
   { label: 'Contact', href: '/#contact' },
 ];
 
 export const SOCIAL_LINKS: SocialLink[] = [
-  // TODO: Replace with your actual GitHub profile URL
-  { label: 'GitHub', href: 'https://github.com/kresnananta' },
-  // TODO: Replace with your actual LinkedIn profile URL
-  { label: 'LinkedIn', href: 'https://linkedin.com/in/kresnananta' },
-  { label: 'Email', href: `mailto:${SITE.email}` },
+  // TODO: Replace with your actual GitHub profile URL & handle
+  { id: 'github', label: 'GitHub', handle: '@kresnananta', href: 'https://github.com/kresnananta' },
+  // TODO: Replace with your actual LinkedIn profile URL & handle
+  { id: 'linkedin', label: 'LinkedIn', handle: 'in/kresnananta', href: 'https://linkedin.com/in/kresnananta' },
+  { id: 'email', label: 'Email', handle: SITE.email, href: `mailto:${SITE.email}` },
 ];
 
 export const CAPABILITIES: CapabilityGroup[] = [
   {
-    domain: 'AI & LLM Systems',
+    domain: 'AI & LLM',
     items: [
-      'LLM Orchestration',
-      'Hybrid RAG & Search',
-      'Structured Outputs & Evals',
+      'LLM orchestration',
+      'Hybrid RAG & search',
+      'Structured outputs & evals',
       'Python / FastAPI',
-      'Vector Databases',
+      'Vector databases',
     ],
   },
   {
-    domain: 'Full-Stack Web',
+    domain: 'Full-stack',
     items: [
       'TypeScript',
       'Astro & Svelte',
       'React / Next.js',
       'Node.js',
       'PostgreSQL & SQL',
-      'REST & Realtime APIs',
+      'REST & realtime APIs',
     ],
   },
   {
-    domain: 'Infrastructure & Craft',
+    domain: 'Infrastructure',
     items: [
       'Docker',
       'GitHub Actions CI/CD',
-      'Performance & Latency Profiling',
-      'Automated Testing',
-      'Linux & Cloud Deployment',
+      'Latency profiling',
+      'Automated testing',
+      'Linux & cloud deployment',
     ],
   },
 ];
@@ -97,7 +97,7 @@ export const CAPABILITIES: CapabilityGroup[] = [
 export const EXPERIENCE: ExperienceItem[] = [
   {
     period: '2024 — Present',
-    role: 'Full-Stack & AI Engineer',
+    role: 'Full-stack & AI engineer',
     organization: 'Independent / Contract',
     location: 'Remote',
     highlights: [
@@ -107,7 +107,7 @@ export const EXPERIENCE: ExperienceItem[] = [
   },
   {
     period: '2022 — 2024',
-    role: 'Full-Stack Software Engineer',
+    role: 'Full-stack software engineer',
     organization: 'Example Studio (Placeholder)',
     location: 'Remote',
     highlights: [
@@ -117,7 +117,7 @@ export const EXPERIENCE: ExperienceItem[] = [
   },
   {
     period: '2021 — 2022',
-    role: 'Software Engineer',
+    role: 'Software engineer',
     organization: 'Example Tech (Placeholder)',
     location: 'Indonesia',
     highlights: [

@@ -9,6 +9,7 @@ interface Props {
   description?: string;
   canonicalPath?: string;
   ogType?: 'website' | 'article';
+  noindex?: boolean;
 }
 
 const {
@@ -16,13 +17,15 @@ const {
   description = SITE.description,
   canonicalPath = Astro.url.pathname,
   ogType = 'website',
+  noindex = false,
 } = Astro.props;
 
 const pageTitle = title ? `${title} — ${SITE.name}` : `${SITE.name} — ${SITE.role}`;
-const canonicalUrl = Astro.site ? new URL(canonicalPath, Astro.site).toString() : undefined;
+const canonicalUrl =
+  !noindex && Astro.site ? new URL(canonicalPath, Astro.site).toString() : undefined;
 
 const personSchema =
-  canonicalPath === '/'
+  !noindex && canonicalPath === '/'
     ? JSON.stringify({
         '@context': 'https://schema.org',
         '@type': 'Person',
@@ -40,15 +43,15 @@ const personSchema =
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#0B0B0C" />
+    <meta name="theme-color" content="#0E0E10" />
     <meta name="generator" content={Astro.generator} />
 
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
     {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" href="/favicon.ico" />
 
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
@@ -62,7 +65,7 @@ const personSchema =
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap"
     />
 
     {personSchema && <script type="application/ld+json" set:html={personSchema} />}
@@ -70,14 +73,14 @@ const personSchema =
   <body id="top">
     <a
       href="#main-content"
-      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-surface focus:px-3 focus:py-2 focus:font-mono focus:text-xs focus:text-ink focus:outline-accent"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-surface focus:px-3 focus:py-2 focus:text-xs focus:font-medium focus:text-ink"
     >
       Skip to content
     </a>
 
     <Header />
 
-    <main id="main-content" class="mx-auto w-full max-w-[54rem] px-6 sm:px-8">
+    <main id="main-content" class="w-full">
       <slot />
     </main>
 
