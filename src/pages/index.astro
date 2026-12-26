@@ -2,17 +2,23 @@
 import { getCollection } from 'astro:content';
 import ContactSection from '../components/astro/ContactSection.astro';
 import ExperienceSection from '../components/astro/ExperienceSection.astro';
+import FeaturedProjectsGrid from '../components/astro/FeaturedProjectsGrid.astro';
 import Hero from '../components/astro/Hero.astro';
-import SectionRail from '../components/astro/SectionRail.astro';
 import StackSection from '../components/astro/StackSection.astro';
-import ProjectFilter, { type ProjectSummary } from '../components/svelte/ProjectFilter.svelte';
+import type { ProjectSummary } from '../components/svelte/ProjectFilter.svelte';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
-const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort(
-  (a, b) => a.data.order - b.data.order || b.data.year.localeCompare(a.data.year)
+const allProjects = (await getCollection('projects', ({ data }) => !data.draft)).sort(
+  (a, b) =>
+    Number(b.data.featured) - Number(a.data.featured) ||
+    a.data.order - b.data.order ||
+    b.data.year.localeCompare(a.data.year)
 );
 
-const projectItems: ProjectSummary[] = projects.map((project) => ({
+const featuredOnly = allProjects.filter((p) => p.data.featured);
+const selectedProjects = (featuredOnly.length > 0 ? featuredOnly : allProjects).slice(0, 3);
+
+const featuredItems: ProjectSummary[] = selectedProjects.map((project) => ({
   id: project.id,
   title: project.data.title,
   summary: project.data.summary,
@@ -21,17 +27,14 @@ const projectItems: ProjectSummary[] = projects.map((project) => ({
   category: project.data.category,
   stack: project.data.stack,
   outcome: project.data.outcome,
+  featured: project.data.featured,
 }));
 ---
 
 <BaseLayout canonicalPath="/">
   <Hero />
-
-  <SectionRail id="work" index="01" label="WORK">
-    <ProjectFilter projects={projectItems} client:idle />
-  </SectionRail>
-
-  <StackSection />
+  <FeaturedProjectsGrid projects={featuredItems} />
   <ExperienceSection />
+  <StackSection />
   <ContactSection />
 </BaseLayout>

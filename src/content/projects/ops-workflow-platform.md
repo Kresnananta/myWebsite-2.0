@@ -1,7 +1,7 @@
 ---
 # Sample template — replace with your actual project details.
 title: "Operations Workflow & Queue Console"
-summary: "Multi-tenant web console and typed background worker system for monitoring high-volume ingestion jobs, retries, and webhook delivery."
+summary: "Multi-tenant web console and idempotent worker queue for ingestion jobs."
 year: "2025"
 role: "Full-Stack Developer"
 category: "Full-Stack"

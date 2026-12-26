@@ -1,7 +1,7 @@
 ---
 # Sample template — replace with your actual project details.
 title: "Automated LLM Eval & Regression Runner"
-summary: "CLI and CI pipeline that benchmarks prompt, model, and retrieval changes against versioned test suites before deployment."
+summary: "CLI and CI benchmark runner for catching prompt and retrieval regressions."
 year: "2025"
 role: "AI Systems Engineer"
 category: "Systems"
