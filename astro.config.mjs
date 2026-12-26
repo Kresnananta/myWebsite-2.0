@@ -7,6 +7,7 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
   // TODO: Replace with your custom domain for GitHub Pages
   site: 'https://kresnananta.dev',
+  trailingSlash: 'always',
   prefetch: true,
   integrations: [svelte()],
   markdown: {
