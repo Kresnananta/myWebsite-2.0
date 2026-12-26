@@ -1,5 +1,6 @@
 ---
 import type { ProjectSummary } from '../svelte/ProjectFilter.svelte';
+import { withBase } from '../../utils/url';
 
 interface Props {
   projects: ProjectSummary[];
@@ -13,7 +14,7 @@ const { projects } = Astro.props;
     <div class="flex items-baseline justify-between gap-4">
       <h2 class="text-sm font-medium text-ink">Selected work</h2>
       <a
-        href="/projects/"
+        href={withBase('/projects/')}
         class="group inline-flex items-center gap-1.5 text-sm text-ink-muted transition-colors duration-150 hover:text-ink"
       >
         <span>All projects</span>
@@ -31,7 +32,7 @@ const { projects } = Astro.props;
         projects.map((project) => (
           <li>
             <a
-              href={`/projects/${project.id}/`}
+              href={withBase(`/projects/${project.id}/`)}
               class="group flex flex-col justify-between gap-1.5 rounded-lg px-3 py-3.5 transition-colors duration-150 hover:bg-surface sm:flex-row sm:items-baseline sm:gap-6"
             >
               <div class="min-w-0">

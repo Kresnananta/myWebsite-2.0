@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { withBase } from '../../utils/url';
+
   export interface ProjectSummary {
     id: string;
     title: string;
@@ -67,7 +69,7 @@
       {#each filtered as project (project.id)}
         <li>
           <a
-            href={`/projects/${project.id}/`}
+            href={withBase(`/projects/${project.id}/`)}
             class="group flex flex-col justify-between gap-1.5 rounded-lg px-3 py-3.5 transition-colors duration-150 hover:bg-surface sm:flex-row sm:items-baseline sm:gap-6"
           >
             <div class="min-w-0">
