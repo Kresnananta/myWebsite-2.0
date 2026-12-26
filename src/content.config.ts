@@ -18,6 +18,16 @@ const projects = defineCollection({
       liveUrl: z.url().optional(),
       repoUrl: z.url().optional(),
       cover: image().optional(),
+      gallery: z
+        .array(
+          z.object({
+            src: z.union([image(), z.string()]),
+            title: z.string(),
+            description: z.string(),
+            alt: z.string().optional(),
+          })
+        )
+        .optional(),
       draft: z.boolean().default(false),
     }),
 });

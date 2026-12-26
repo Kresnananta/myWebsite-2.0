@@ -1,7 +1,7 @@
 ---
 # Sample template — replace with your actual project details.
 title: "Citation-Grounded RAG Engine"
-summary: "Hybrid lexical and dense document retrieval pipeline that enforces sentence-level source attribution and rejects ungrounded answers."
+summary: "Hybrid BM25 and vector retrieval with enforced sentence-level citations."
 year: "2026"
 role: "Lead AI & Backend Engineer"
 category: "AI / LLM"
@@ -11,6 +11,16 @@ featured: true
 order: 1
 # liveUrl: "https://example.com"
 # repoUrl: "https://github.com/username/repo"
+gallery:
+  - src: "../../assets/projects/citation-rag/hybrid-retrieval.svg"
+    title: "Hybrid retrieval pipeline"
+    description: "Combines Postgres BM25 full-text search with pgvector cosine similarity via Reciprocal Rank Fusion, then filters candidates through a calibrated abstention gate before synthesis."
+  - src: "../../assets/projects/citation-rag/citation-inspector.svg"
+    title: "Claim-to-chunk verification"
+    description: "Each generated sentence is constrained to cite explicit chunk IDs so reviewers can inspect the exact source span side-by-side without hunting through full documents."
+  - src: "../../assets/projects/citation-rag/eval-benchmark.svg"
+    title: "Golden set regression benchmark"
+    description: "Evaluated across 400 domain queries, pairing hybrid retrieval with an abstention gate reduced ungrounded responses from 16.2% to 1.8% while holding median TTFT at 860ms."
 draft: false
 ---
 

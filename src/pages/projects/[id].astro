@@ -1,11 +1,15 @@
 ---
-import { Image } from 'astro:assets';
+import { getImage, Image } from 'astro:assets';
 import { getCollection, render } from 'astro:content';
+import ProjectGallery, { type GalleryItem } from '../../components/svelte/ProjectGallery.svelte';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 
 export async function getStaticPaths() {
   const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort(
-    (a, b) => a.data.order - b.data.order || b.data.year.localeCompare(a.data.year)
+    (a, b) =>
+      Number(b.data.featured) - Number(a.data.featured) ||
+      a.data.order - b.data.order ||
+      b.data.year.localeCompare(a.data.year)
   );
 
   return projects.map((project, index) => ({
@@ -20,65 +24,106 @@ export async function getStaticPaths() {
 
 const { project, prevProject, nextProject } = Astro.props;
 const { Content } = await render(project);
+
+const galleryItems: GalleryItem[] = await Promise.all(
+  (project.data.gallery ?? []).map(async (item) => {
+    const alt = item.alt ?? item.title;
+
+    if (typeof item.src === 'string') {
+      return {
+        thumbSrc: item.src,
+        fullSrc: item.src,
+        title: item.title,
+        description: item.description,
+        alt,
+      };
+    }
+
+    if (item.src.format === 'svg') {
+      return {
+        thumbSrc: item.src.src,
+        fullSrc: item.src.src,
+        width: item.src.width,
+        height: item.src.height,
+        title: item.title,
+        description: item.description,
+        alt,
+      };
+    }
+
+    const [thumb, full] = await Promise.all([
+      getImage({ src: item.src, width: 960, format: 'webp' }),
+      getImage({ src: item.src, width: 1600, format: 'webp' }),
+    ]);
+
+    return {
+      thumbSrc: thumb.src,
+      fullSrc: full.src,
+      width: item.src.width,
+      height: item.src.height,
+      title: item.title,
+      description: item.description,
+      alt,
+    };
+  })
+);
 ---
 
 <BaseLayout
   title={project.data.title}
   description={project.data.summary}
-  canonicalPath={`/projects/${project.id}`}
+  canonicalPath={`/projects/${project.id}/`}
   ogType="article"
 >
-  <div class="pt-12 pb-16 sm:pt-16">
+  <div class="mx-auto w-full max-w-[48rem] px-6 pt-12 pb-20 sm:px-8 sm:pt-16">
     <a
-      href="/#work"
-      class="inline-flex items-center gap-2 font-mono text-xs text-ink-muted transition-colors hover:text-ink"
+      href="/projects/"
+      class="inline-flex items-center gap-1.5 text-sm text-ink-muted transition-colors duration-150 hover:text-ink"
     >
       <span aria-hidden="true">←</span>
-      <span>Back to work</span>
+      <span>Projects</span>
     </a>
 
     <header class="mt-8">
-      <p class="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs tracking-[0.1em] text-ink-subtle uppercase tabular-nums">
-        <span>{project.data.year}</span>
+      <p class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-subtle tabular-nums">
+        <span class="font-mono">{project.data.year}</span>
         <span aria-hidden="true">·</span>
         <span>{project.data.category}</span>
         <span aria-hidden="true">·</span>
         <span>{project.data.role}</span>
       </p>
 
-      <h1 class="mt-4 text-2xl font-medium tracking-[-0.02em] leading-[1.2] text-ink sm:text-4xl">
+      <h1 class="mt-3 text-2xl font-medium tracking-[-0.025em] leading-[1.15] text-ink sm:text-4xl">
         {project.data.title}
       </h1>
 
-      <p class="mt-4 max-w-[42rem] text-base leading-7 text-ink-muted">
+      <p class="mt-3 text-base leading-7 text-ink-muted">
         {project.data.summary}
       </p>
     </header>
 
     <dl class="mt-8 divide-y divide-border border-y border-border">
-      <div class="grid grid-cols-1 gap-1.5 py-4 sm:grid-cols-[9rem_1fr] sm:gap-6">
-        <dt class="font-mono text-xs tracking-[0.08em] text-ink-subtle uppercase">Outcome</dt>
+      <div class="grid grid-cols-1 gap-1 py-4 sm:grid-cols-[8rem_1fr] sm:gap-6">
+        <dt class="text-xs text-ink-subtle">Outcome</dt>
         <dd class="text-sm leading-6 text-ink">{project.data.outcome}</dd>
       </div>
 
-      <div class="grid grid-cols-1 gap-1.5 py-4 sm:grid-cols-[9rem_1fr] sm:gap-6">
-        <dt class="font-mono text-xs tracking-[0.08em] text-ink-subtle uppercase">Stack</dt>
-        <dd class="font-mono text-xs leading-6 text-ink-muted">
-          {project.data.stack.join(' · ')}
-        </dd>
+      <div class="grid grid-cols-1 gap-1 py-4 sm:grid-cols-[8rem_1fr] sm:gap-6">
+        <dt class="text-xs text-ink-subtle">Stack</dt>
+        <dd class="text-sm leading-6 text-ink-muted">{project.data.stack.join(', ')}</dd>
       </div>
 
       {
         (project.data.liveUrl || project.data.repoUrl) && (
-          <div class="grid grid-cols-1 gap-1.5 py-4 sm:grid-cols-[9rem_1fr] sm:gap-6">
-            <dt class="font-mono text-xs tracking-[0.08em] text-ink-subtle uppercase">Links</dt>
-            <dd class="flex flex-wrap items-center gap-5 font-mono text-xs">
+          <div class="grid grid-cols-1 gap-1 py-4 sm:grid-cols-[8rem_1fr] sm:gap-6">
+            <dt class="text-xs text-ink-subtle">Links</dt>
+            <dd class="flex flex-wrap items-center gap-5 text-sm">
               {project.data.liveUrl && (
                 <a
                   href={project.data.liveUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="text-ink underline decoration-border-strong underline-offset-4 transition-colors hover:decoration-accent"
+                  class="text-ink underline decoration-border-strong underline-offset-4 transition-colors duration-150 hover:decoration-accent"
                 >
                   Live deployment ↗
                 </a>
@@ -88,7 +133,7 @@ const { Content } = await render(project);
                   href={project.data.repoUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="text-ink underline decoration-border-strong underline-offset-4 transition-colors hover:decoration-accent"
+                  class="text-ink underline decoration-border-strong underline-offset-4 transition-colors duration-150 hover:decoration-accent"
                 >
                   Source repository ↗
                 </a>
@@ -101,13 +146,21 @@ const { Content } = await render(project);
 
     {
       project.data.cover && (
-        <figure class="mt-8 overflow-hidden border border-border bg-surface">
+        <figure class="mt-8 overflow-hidden rounded-lg border border-border bg-surface">
           <Image
             src={project.data.cover}
             alt={project.data.title}
             class="h-auto w-full object-cover"
           />
         </figure>
+      )
+    }
+
+    {
+      galleryItems.length > 0 && (
+        <section class="mt-10">
+          <ProjectGallery items={galleryItems} client:visible />
+        </section>
       )
     }
 
@@ -119,36 +172,34 @@ const { Content } = await render(project);
       (prevProject || nextProject) && (
         <nav
           aria-label="Project navigation"
-          class="mt-14 grid grid-cols-1 gap-4 border-t border-border pt-8 sm:grid-cols-2"
+          class="mt-14 grid grid-cols-1 gap-3 border-t border-border pt-8 sm:grid-cols-2"
         >
           {prevProject ? (
             <a
-              href={`/projects/${prevProject.id}`}
-              class="group border border-border p-4 transition-colors hover:border-border-strong hover:bg-surface"
+              href={`/projects/${prevProject.id}/`}
+              class="group rounded-lg p-4 transition-colors duration-150 hover:bg-surface"
             >
-              <span class="font-mono text-[11px] tracking-[0.08em] text-ink-subtle uppercase">
-                ← Previous
-              </span>
-              <span class="mt-1.5 block text-sm font-medium text-ink group-hover:text-accent">
+              <span class="text-xs text-ink-subtle">← Previous</span>
+              <span class="mt-1 block text-sm font-medium text-ink transition-colors duration-150 group-hover:text-accent">
                 {prevProject.data.title}
               </span>
             </a>
           ) : (
-            <div />
+            <div class="hidden sm:block" />
           )}
 
-          {nextProject && (
+          {nextProject ? (
             <a
-              href={`/projects/${nextProject.id}`}
-              class="group border border-border p-4 text-left transition-colors hover:border-border-strong hover:bg-surface sm:text-right"
+              href={`/projects/${nextProject.id}/`}
+              class="group rounded-lg p-4 text-left transition-colors duration-150 hover:bg-surface sm:text-right"
             >
-              <span class="font-mono text-[11px] tracking-[0.08em] text-ink-subtle uppercase">
-                Next →
-              </span>
-              <span class="mt-1.5 block text-sm font-medium text-ink group-hover:text-accent">
+              <span class="text-xs text-ink-subtle">Next →</span>
+              <span class="mt-1 block text-sm font-medium text-ink transition-colors duration-150 group-hover:text-accent">
                 {nextProject.data.title}
               </span>
             </a>
+          ) : (
+            <div class="hidden sm:block" />
           )}
         </nav>
       )
