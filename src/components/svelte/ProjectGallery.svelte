@@ -15,6 +15,8 @@
 
   let { items }: Props = $props();
 
+  const AUTOPLAY_MS = 4500;
+
   const isCarousel = $derived(items.length > 2);
 
   let activeIndex = $state<number | null>(null);
@@ -24,9 +26,15 @@
   let currentSlide = $state(0);
   let isPaused = $state(false);
   let userPaused = $state(false);
+  let isAutoplayActive = $state(false);
+  let isTabHidden = $state(false);
+  let progressKey = $state(0);
   let statusAnnouncement = $state('');
   let pendingUserAnnounce = false;
   let lastSettledSlide = 0;
+
+  const showProgressTimer = $derived(isCarousel && isAutoplayActive && !userPaused);
+  const isTimerPaused = $derived(isPaused || activeIndex !== null || isTabHidden);
 
   const activeItem = $derived(
     activeIndex !== null ? (items[activeIndex] ?? null) : null
@@ -88,6 +96,7 @@
 
     const maxScroll = Math.max(0, trackEl.scrollWidth - trackEl.clientWidth);
     pendingUserAnnounce = userInitiated;
+    progressKey += 1;
 
     if (direction === 1) {
       if (trackEl.scrollLeft >= maxScroll - 4) {
@@ -111,7 +120,13 @@
     const maxScroll = Math.max(0, trackEl.scrollWidth - trackEl.clientWidth);
     pendingUserAnnounce = true;
     currentSlide = index;
+    progressKey += 1;
     trackEl.scrollTo({ left: Math.min(index * step, maxScroll) });
+  }
+
+  function handleTimerComplete() {
+    if (!showProgressTimer || isTimerPaused) return;
+    stepSlide(1, false);
   }
 
   function handleRegionFocusOut(event: FocusEvent) {
@@ -175,19 +190,27 @@
     };
   });
 
-  // Calm autoplay when there are more than 2 photos
+  // Track reduced-motion preference and tab visibility for the synced progress timer
   $effect(() => {
-    if (!isCarousel || isPaused || userPaused || activeIndex !== null) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!isCarousel) return;
 
-    const intervalId = window.setInterval(() => {
-      if (!document.hidden) {
-        stepSlide(1, false);
-      }
-    }, 4500);
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const syncMotion = () => {
+      isAutoplayActive = !motionQuery.matches;
+    };
+    const syncVisibility = () => {
+      isTabHidden = document.hidden;
+    };
+
+    syncMotion();
+    syncVisibility();
+
+    motionQuery.addEventListener('change', syncMotion);
+    document.addEventListener('visibilitychange', syncVisibility);
 
     return () => {
-      window.clearInterval(intervalId);
+      motionQuery.removeEventListener('change', syncMotion);
+      document.removeEventListener('visibilitychange', syncVisibility);
     };
   });
 
@@ -372,9 +395,24 @@
           >
             <span
               class={isActive
-                ? 'h-1 w-5 rounded-full bg-accent transition-[width,background-color] duration-200'
-                : 'h-1 w-1.5 rounded-full bg-border-strong transition-[width,background-color] duration-200 hover:bg-ink-subtle'}
-            ></span>
+                ? 'block h-1 w-8 overflow-hidden rounded-full bg-border-strong transition-[width] duration-200'
+                : 'block h-1 w-1.5 rounded-full bg-border-strong transition-[width,background-color] duration-200 hover:bg-ink-subtle'}
+            >
+              {#if isActive}
+                {#if showProgressTimer}
+                  {#key `${currentSlide}:${progressKey}`}
+                    <span
+                      class="gallery-progress-fill block h-full w-full origin-left rounded-full bg-accent"
+                      style:animation-duration={`${AUTOPLAY_MS}ms`}
+                      style:animation-play-state={isTimerPaused ? 'paused' : 'running'}
+                      onanimationend={handleTimerComplete}
+                    ></span>
+                  {/key}
+                {:else}
+                  <span class="block h-full w-full rounded-full bg-accent"></span>
+                {/if}
+              {/if}
+            </span>
           </button>
         {/each}
       </div>

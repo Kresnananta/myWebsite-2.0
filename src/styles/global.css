@@ -121,6 +121,21 @@ dialog::backdrop {
   }
 }
 
+@keyframes gallery-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.gallery-progress-fill {
+  animation-name: gallery-progress;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
 .site-menu-toggle {
   anchor-name: --site-menu-toggle;
 }
