@@ -8,8 +8,8 @@ import { z } from 'astro/zod';
  */
 export const PROJECT_CATEGORIES = [
   'Chip Design',
-  'Hardware / FPGA',
-  'AI / LLM',
+  'Robotics & Embedded',
+  'AI & Vision',
   'Full-Stack',
   'Systems',
 ] as const;
