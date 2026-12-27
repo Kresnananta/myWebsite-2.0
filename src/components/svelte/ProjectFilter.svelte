@@ -6,10 +6,7 @@
     title: string;
     summary: string;
     year: string;
-    role: string;
     category: string;
-    stack: string[];
-    outcome: string;
     featured: boolean;
   }
 
@@ -65,28 +62,33 @@
       No projects found in this category.
     </p>
   {:else}
-    <ol class="-mx-3 mt-6 space-y-1">
+    <ol class="-mx-3 mt-5 space-y-2 sm:mt-6 sm:space-y-1">
       {#each filtered as project (project.id)}
         <li>
           <a
             href={withBase(`/projects/${project.id}/`)}
-            class="group flex flex-col justify-between gap-1.5 rounded-lg px-3 py-3.5 transition-colors duration-150 hover:bg-surface sm:flex-row sm:items-baseline sm:gap-6"
+            class="group block rounded-lg px-3 py-3 transition-colors duration-150 hover:bg-surface sm:py-3.5"
           >
-            <div class="min-w-0">
+            <div class="flex items-baseline justify-between gap-3">
               <h2 class="text-[15px] font-medium text-ink">{project.title}</h2>
-              <p class="mt-0.5 text-sm leading-6 text-ink-muted">{project.summary}</p>
-            </div>
-            <span class="flex shrink-0 items-center gap-2 font-mono text-xs text-ink-subtle tabular-nums">
-              <span>{project.category}</span>
-              <span aria-hidden="true">·</span>
-              <span>{project.year}</span>
-              <span
-                aria-hidden="true"
-                class="transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-accent"
-              >
-                →
+              <span class="flex shrink-0 items-center gap-2 font-mono text-xs text-ink-subtle tabular-nums">
+                <span class="hidden sm:inline">{project.category}</span>
+                <span class="hidden sm:inline" aria-hidden="true">·</span>
+                <span>{project.year}</span>
+                <span
+                  aria-hidden="true"
+                  class="transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-accent"
+                >
+                  →
+                </span>
               </span>
-            </span>
+            </div>
+            <p class="mt-1 text-sm leading-6 text-ink-muted">{project.summary}</p>
+            {#if selected === 'All'}
+              <span class="mt-1.5 block font-mono text-[11px] text-ink-subtle sm:hidden">
+                {project.category}
+              </span>
+            {/if}
           </a>
         </li>
       {/each}

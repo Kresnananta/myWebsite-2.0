@@ -1,0 +1,42 @@
+---
+import { EDUCATION } from '../../data/site';
+---
+
+<section id="education" class="scroll-mt-20 border-t border-border py-10 sm:py-16">
+  <div class="mx-auto max-w-[48rem] px-5 sm:px-8">
+    <h2 class="text-sm font-medium text-ink">Education</h2>
+
+    <ol class="mt-5 space-y-6 sm:mt-6 sm:space-y-8">
+      {
+        EDUCATION.map((item) => (
+          <li>
+            <div class="flex flex-col justify-between gap-1 sm:flex-row sm:items-baseline sm:gap-4">
+              <h3 class="text-[15px] font-medium text-ink">
+                <span>{item.degree}</span>
+                <span class="font-normal text-ink-muted"> · {item.institution}</span>
+                {item.location && (
+                  <span class="text-sm font-normal text-ink-subtle"> · {item.location}</span>
+                )}
+              </h3>
+              <span class="shrink-0 font-mono text-xs text-ink-subtle tabular-nums">
+                {item.period}
+              </span>
+            </div>
+
+            {item.details && (
+              <p class="mt-1 font-mono text-xs text-ink-muted tabular-nums">{item.details}</p>
+            )}
+
+            {item.highlights && item.highlights.length > 0 && (
+              <ul class="mt-2.5 list-disc space-y-1.5 pl-4 text-sm leading-6 text-ink-muted marker:text-ink-subtle/60">
+                {item.highlights.map((point) => (
+                  <li>{point}</li>
+                ))}
+              </ul>
+            )}
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>

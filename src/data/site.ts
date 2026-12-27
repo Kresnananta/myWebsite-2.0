@@ -23,26 +23,36 @@ export interface ExperienceItem {
   highlights: string[];
 }
 
+export interface EducationItem {
+  period: string;
+  degree: string;
+  institution: string;
+  location?: string;
+  details?: string;
+  highlights?: string[];
+}
+
 /**
  * Central site configuration & profile data.
  * Edit this file to update your personal details, links, stack, and experience.
  */
 export const SITE = {
   name: 'Kresnananta',
-  handle: 'kresnananta',
-  role: 'Full-stack developer & AI engineer',
-  location: 'Indonesia (UTC+7)',
+  fullName: 'Anak Agung Ngurah Agung Kresna Ananta',
+  handle: 'Kresnananta',
+  role: 'Chip design, AI & systems engineering',
+  location: 'Surabaya, Indonesia (UTC+7)',
   email: 'akresnaananta@gmail.com',
   description:
-    'Full-stack developer and AI engineer building production web applications, retrieval pipelines, and developer tools.',
-  // Optional: path or URL to your CV/Resume PDF (e.g. '/resume.pdf').
+    'Computer Engineering undergraduate at ITS focused on digital IC / chip design, AI pipelines, and production web systems.',
+  // Path or URL to your CV/Resume PDF (e.g. '/resume.pdf').
   resumeUrl: '/resume.pdf',
 } as const;
 
 export const HERO = {
-  headline: 'Full-stack developer & AI engineer',
+  headline: 'Chip design, AI & systems engineering',
   intro:
-    'I design and build production web applications and practical AI pipelines—typed APIs, fast interfaces, grounded retrieval, and automated evals. Based in Indonesia (UTC+7), available for full-time roles and select freelance work.',
+    'Computer Engineering undergraduate at ITS (Surabaya, UTC+7) focused on digital IC design, AI pipelines, and production web systems. Open to engineering internships, full-time roles, and select freelance work.',
 } as const;
 
 export const NAV_LINKS: NavLink[] = [
@@ -52,77 +62,77 @@ export const NAV_LINKS: NavLink[] = [
 ];
 
 export const SOCIAL_LINKS: SocialLink[] = [
-  // TODO: Replace with your actual GitHub profile URL & handle
-  { id: 'github', label: 'GitHub', handle: '@kresnananta', href: 'https://github.com/kresnananta' },
-  // TODO: Replace with your actual LinkedIn profile URL & handle
-  { id: 'linkedin', label: 'LinkedIn', handle: 'in/kresnananta', href: 'https://linkedin.com/in/kresnananta' },
+  { id: 'github', label: 'GitHub', handle: '@Kresnananta', href: 'https://github.com/Kresnananta' },
+  { id: 'linkedin', label: 'LinkedIn', handle: 'in/akresnanta', href: 'https://linkedin.com/in/akresnanta' },
   { id: 'email', label: 'Email', handle: SITE.email, href: `mailto:${SITE.email}` },
 ];
 
 export const CAPABILITIES: CapabilityGroup[] = [
   {
-    domain: 'AI & LLM',
-    items: [
-      'LLM orchestration',
-      'Hybrid RAG & search',
-      'Structured outputs & evals',
-      'Python / FastAPI',
-      'Vector databases',
-    ],
+    domain: 'Hardware & Embedded',
+    items: ['Verilog', 'C / C++', 'ESP32', 'Raspberry Pi', 'LoRa', 'Edge AI (GRU)'],
   },
   {
-    domain: 'Full-stack',
+    domain: 'AI & ML',
+    items: ['Python', 'FastAPI', 'LLM agents', 'RAG (LangChain)', 'Computer vision', 'Scikit-learn'],
+  },
+  {
+    domain: 'Web & Data',
     items: [
       'TypeScript',
-      'Astro & Svelte',
       'React / Next.js',
+      'SvelteKit',
+      'Astro',
       'Node.js',
-      'PostgreSQL & SQL',
-      'REST & realtime APIs',
+      'PostgreSQL & Supabase',
     ],
   },
   {
-    domain: 'Infrastructure',
-    items: [
-      'Docker',
-      'GitHub Actions CI/CD',
-      'Latency profiling',
-      'Automated testing',
-      'Linux & cloud deployment',
+    domain: 'Tooling',
+    items: ['Git & GitHub', 'Docker', 'Linux', 'REST APIs', 'Tailwind CSS', 'Figma'],
+  },
+];
+
+export const EXPERIENCE: ExperienceItem[] = [
+  {
+    period: 'Jun 2026 — Present',
+    role: 'Web developer',
+    organization: 'FounderHub',
+    highlights: [
+      'Migrated frontend modules from Laravel to Next.js, delivering 7 responsive web pages (4 dynamic routes) from Figma.',
+      'Refactored hardcoded UI into 8 reusable components, standardizing frontend architecture across the platform.',
+    ],
+  },
+  {
+    period: 'Jul 2026 — Aug 2026',
+    role: 'IT intern',
+    organization: 'Bank BPR Lestari',
+    highlights: [
+      'Engineered and deployed a production AI chatbot backend (FastAPI, LangChain, Supabase Vector) serving active customer support.',
+      'Built a RAG indexing pipeline over banking product documentation and structured query analytics in Supabase for customer service trends.',
+    ],
+  },
+  {
+    period: 'Aug 2025 — Nov 2025',
+    role: 'Assistant practicum — Basic Programming',
+    organization: 'ITS, Lab MIOT',
+    location: 'Surabaya',
+    highlights: [
+      'Mentored 20 student groups (100+ students) across 8 practicum sessions in C fundamentals, debugging, and logic tracing.',
     ],
   },
 ];
 
-// Sample placeholder timeline — replace entries with your real roles and accomplishments.
-export const EXPERIENCE: ExperienceItem[] = [
+export const EDUCATION: EducationItem[] = [
   {
-    period: '2024 — Present',
-    role: 'Full-stack & AI engineer',
-    organization: 'Independent / Contract',
-    location: 'Remote',
+    period: '2024 — 2028 (Expected)',
+    degree: 'Undergraduate in Computer Engineering',
+    institution: 'Institut Teknologi Sepuluh Nopember (ITS)',
+    location: 'Surabaya',
+    details: 'GPA 3.73 / 4.00',
     highlights: [
-      'Built custom RAG pipelines and evaluation harnesses for internal knowledge retrieval with strict source attribution.',
-      'Delivered end-to-end web applications in TypeScript, Svelte, and PostgreSQL from architecture to CI/CD deployment.',
-    ],
-  },
-  {
-    period: '2022 — 2024',
-    role: 'Full-stack software engineer',
-    organization: 'Example Studio (Placeholder)',
-    location: 'Remote',
-    highlights: [
-      'Designed typed REST APIs, background job queues, and low-latency client dashboards for operational workflows.',
-      'Reduced p95 page load and query latency through SQL indexing, caching boundaries, and static asset optimization.',
-    ],
-  },
-  {
-    period: '2021 — 2022',
-    role: 'Software engineer',
-    organization: 'Example Tech (Placeholder)',
-    location: 'Indonesia',
-    highlights: [
-      'Implemented reusable frontend component primitives, automated end-to-end checks, and release pipelines.',
-      'Collaborated directly with product stakeholders to scope technical requirements into maintainable milestones.',
+      'Awards: Honorable Mention PERURI Chip Hackathon (2026), Finalist GEMASTIK XIX IoT (2026).',
+      'Coursework: Computer Vision, Internet of Things, Data Structures, Advanced Programming.',
     ],
   },
 ];

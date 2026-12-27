@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import ContactSection from '../components/astro/ContactSection.astro';
+import EducationSection from '../components/astro/EducationSection.astro';
 import ExperienceSection from '../components/astro/ExperienceSection.astro';
 import FeaturedProjectsGrid from '../components/astro/FeaturedProjectsGrid.astro';
 import Hero from '../components/astro/Hero.astro';
@@ -23,18 +24,16 @@ const featuredItems: ProjectSummary[] = selectedProjects.map((project) => ({
   title: project.data.title,
   summary: project.data.summary,
   year: project.data.year,
-  role: project.data.role,
   category: project.data.category,
-  stack: project.data.stack,
-  outcome: project.data.outcome,
   featured: project.data.featured,
 }));
 ---
 
 <BaseLayout canonicalPath="/">
   <Hero />
-  <FeaturedProjectsGrid projects={featuredItems} />
+  <FeaturedProjectsGrid projects={featuredItems} totalCount={allProjects.length} />
   <ExperienceSection />
+  <EducationSection />
   <StackSection />
   <ContactSection />
 </BaseLayout>
