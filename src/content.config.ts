@@ -2,6 +2,18 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
+/**
+ * Fixed project categories shown in filters and metadata.
+ * Add a new string here whenever you need a new category.
+ */
+export const PROJECT_CATEGORIES = [
+  'Chip Design',
+  'Hardware / FPGA',
+  'AI / LLM',
+  'Full-Stack',
+  'Systems',
+] as const;
+
 const projects = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/projects' }),
   schema: ({ image }) =>
@@ -10,13 +22,27 @@ const projects = defineCollection({
       summary: z.string(),
       year: z.string(),
       role: z.string(),
-      category: z.enum(['AI / LLM', 'Full-Stack', 'Systems']),
+      category: z.enum(PROJECT_CATEGORIES),
+      status: z.string().optional(),
       stack: z.array(z.string()),
-      outcome: z.string(),
-      featured: z.boolean().default(true),
+      metrics: z
+        .array(
+          z.object({
+            label: z.string(),
+            value: z.string(),
+          })
+        )
+        .optional(),
+      links: z
+        .array(
+          z.object({
+            label: z.string(),
+            url: z.url(),
+          })
+        )
+        .optional(),
+      featured: z.boolean().default(false),
       order: z.number().default(99),
-      liveUrl: z.url().optional(),
-      repoUrl: z.url().optional(),
       cover: image().optional(),
       gallery: z
         .array(

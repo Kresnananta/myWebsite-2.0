@@ -5,26 +5,38 @@ summary: "Multi-tenant web console and idempotent worker queue for ingestion job
 year: "2025"
 role: "Full-Stack Developer"
 category: "Full-Stack"
+status: "Shipped"
 stack: ["TypeScript", "Svelte", "Node.js", "PostgreSQL", "Redis", "Docker"]
-outcome: "Replaced fragmented manual scripts with a unified job dashboard, cutting incident triage time from ~30 minutes to under 3 minutes."
+metrics:
+  - label: "Triage time"
+    value: "30m → 3m"
+  - label: "Duplicate webhooks"
+    value: "0"
+  - label: "Pagination"
+    value: "Cursor-based"
+# links:
+#   - label: "Live demo"
+#     url: "https://example.com"
+#   - label: "GitHub"
+#     url: "https://github.com/username/repo"
 featured: true
-order: 2
-# liveUrl: "https://example.com"
-# repoUrl: "https://github.com/username/repo"
+order: 3
 draft: false
 ---
 
-## Context
+## Problem & Constraints
 
-Operations teams needed visibility into failing webhook deliveries and stalled data imports without SSH access or ad-hoc database queries.
+Operations teams lacked visibility into failing webhook deliveries and stalled ingestion jobs without SSH access or manual SQL queries.
 
-The goal was a compact, keyboard-friendly interface backed by predictable idempotent workers and strict audit logs.
+- **Safety**: Manual replays must never trigger duplicate webhook side effects.
+- **Scale**: Responsive filtering across tens of thousands of historical job runs.
+- **Consistency**: Eliminate payload drift between API handlers, background workers, and UI forms.
 
-## Architecture & Key Decisions
+## Architecture & Trade-offs
 
-1. **Idempotent Job State Machine**: Enforced explicit state transitions (`queued → running → failed | completed`) in PostgreSQL so manual replays never create duplicate side effects.
-2. **Server-Driven Filtering & Streaming Logs**: Cursor-based pagination and incremental status updates keep the console responsive even with tens of thousands of historical runs.
-3. **Shared Validation Contracts**: Request payloads, worker schemas, and UI form states share a single TypeScript schema definition to eliminate drift.
+1. **Idempotent Job State Machine**: Enforced explicit PostgreSQL state transitions (`queued → running → failed | completed`) with transactional outbox + idempotency keys.
+2. **Cursor-Based Filtering**: Replaced offset pagination with indexed `(created_at, id)` cursors so deep log scans stay flat.
+3. **Shared Contracts**: Reused one TypeScript schema definition across queue workers, REST routes, and client forms.
 
 ```ts
 export type JobStatus = 'queued' | 'running' | 'completed' | 'failed';
@@ -36,8 +48,12 @@ export interface ReplayRequest {
 }
 ```
 
-## Outcome
+## Verification & Results
 
-- **Reliability**: Zero duplicate webhook dispatches after introducing transactional outbox + idempotency keys.
-- **Operator clarity**: Consolidated payload inspection, error traces, and one-click replay into a single screen.
-- **Template note**: Replace this sample entry in `src/content/projects/ops-workflow-platform.md` with your real project.
+- **Incident triage**: Cut mean diagnosis and replay time from ~30 minutes to under 3 minutes by consolidating payload diffs, error traces, and one-click replay.
+- **Reliability**: Zero duplicate webhook dispatches observed after introducing idempotency keys and transactional outbox writes.
+
+## Takeaways
+
+- Investing early in explicit state-transition constraints saved far more debugging time than building retry heuristics after incidents.
+- Replace this sample file with your real project in `src/content/projects/ops-workflow-platform.md`.

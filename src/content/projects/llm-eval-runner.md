@@ -5,26 +5,35 @@ summary: "CLI and CI benchmark runner for catching prompt and retrieval regressi
 year: "2025"
 role: "AI Systems Engineer"
 category: "Systems"
+status: "Internal tool"
 stack: ["Python", "TypeScript", "SQLite", "GitHub Actions", "OpenAI API"]
-outcome: "Prevented silent quality regressions across model upgrades and cut per-PR evaluation runtime by 60% via response caching."
-featured: true
-order: 3
-# liveUrl: "https://example.com"
-# repoUrl: "https://github.com/username/repo"
+metrics:
+  - label: "PR eval runtime"
+    value: "-60%"
+  - label: "Schema valid"
+    value: "100%"
+  - label: "Cache store"
+    value: "SQLite"
+# links:
+#   - label: "GitHub"
+#     url: "https://github.com/username/repo"
+featured: false
+order: 4
 draft: false
 ---
 
-## Context
+## Problem & Constraints
 
-Prompt edits and model version swaps frequently fix one edge case while quietly degrading latency, JSON validity, or accuracy on earlier scenarios.
+Prompt edits and model version swaps often fix one edge case while quietly degrading JSON validity, latency, or accuracy on earlier scenarios.
 
-This runner integrates directly into pull requests so AI behavior changes are measured with the same rigor as unit tests.
+- **CI budget**: Must run fast enough on every pull request without spiking API token spend.
+- **Comparability**: Produce diffable baseline vs. candidate metrics tied directly to each commit.
 
-## Architecture & Key Decisions
+## Architecture & Trade-offs
 
-1. **Deterministic & Graded Assertions**: Combined fast structural assertions (schema compliance, latency budget, citation presence) with calibrated rubric checks for open-ended outputs.
-2. **Content-Addressed Response Cache**: Hashed `(model, temperature, prompt_hash, input_hash)` into local SQLite storage so unchanged cases re-run instantaneously.
-3. **Diffable Markdown Reports**: Emits concise PR summaries comparing baseline vs. candidate pass rates, p95 latency, and token cost deltas.
+1. **Deterministic + Rubric Assertions**: Paired fast structural checks (schema compliance, latency budget, citation presence) with graded checks only where outputs are open-ended.
+2. **Content-Addressed Response Cache**: Hashed `(model, temperature, prompt_hash, input_hash)` in SQLite so unchanged cases return instantaneously.
+3. **Markdown PR Diff Reports**: Emitted compact tables summarizing pass rates, p95 latency, and token cost deltas directly inside pull requests.
 
 ```yaml
 # Example CI threshold gate
@@ -34,8 +43,12 @@ thresholds:
   p95_latency_ms: 1400
 ```
 
-## Outcome
+## Verification & Results
 
-- **Predictable releases**: Every prompt or retriever change ships with verifiable regression metrics attached to the commit.
-- **Cost control**: Caching unchanged prompts keeps continuous evaluation affordable on every pull request.
-- **Template note**: Replace this sample entry in `src/content/projects/llm-eval-runner.md` with your real system or tooling project.
+- **Runtime & cost**: Cut average per-PR evaluation runtime by 60% via content-addressed caching.
+- **Release safety**: Blocked silent formatting and groundedness regressions before merging prompt or retriever updates.
+
+## Takeaways
+
+- Separating deterministic structural assertions from LLM-graded checks makes CI failures immediately actionable.
+- Replace this sample file with your real tooling project in `src/content/projects/llm-eval-runner.md`.

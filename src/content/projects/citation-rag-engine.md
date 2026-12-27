@@ -5,12 +5,22 @@ summary: "Hybrid BM25 and vector retrieval with enforced sentence-level citation
 year: "2026"
 role: "Lead AI & Backend Engineer"
 category: "AI / LLM"
+status: "Production"
 stack: ["Python", "FastAPI", "PostgreSQL", "pgvector", "TypeScript", "Svelte"]
-outcome: "Cut ungrounded responses below 2% across a 400-query golden evaluation set while keeping median time-to-first-token under 900ms."
+metrics:
+  - label: "Ungrounded"
+    value: "< 2%"
+  - label: "Median TTFT"
+    value: "860 ms"
+  - label: "Eval set"
+    value: "400 queries"
+# links:
+#   - label: "Live demo"
+#     url: "https://example.com"
+#   - label: "GitHub"
+#     url: "https://github.com/username/repo"
 featured: true
-order: 1
-# liveUrl: "https://example.com"
-# repoUrl: "https://github.com/username/repo"
+order: 2
 gallery:
   - src: "../../assets/projects/citation-rag/hybrid-retrieval.svg"
     title: "Hybrid retrieval pipeline"
@@ -24,17 +34,19 @@ gallery:
 draft: false
 ---
 
-## Context
+## Problem & Constraints
 
-Internal knowledge assistants often fail in production because dense vector similarity alone misses exact identifiers, policy codes, and table rows, while unconstrained generation produces confident hallucinations.
+Dense vector similarity alone misses exact identifiers, policy codes, and table rows, while unconstrained generation produces confident hallucinations unsuitable for compliance-heavy documentation.
 
-This project was designed to replace ad-hoc prompt wrappers with a deterministic retrieval and verification workflow suitable for technical documentation and compliance-heavy teams.
+- **Latency budget**: Keep median time-to-first-token (TTFT) under `900 ms`.
+- **Auditability**: Every factual claim must map to an inspectable source chunk ID.
+- **Infrastructure**: Reuse existing PostgreSQL storage instead of operating a separate vector cluster.
 
-## Architecture & Key Decisions
+## Architecture & Trade-offs
 
-1. **Hybrid Retrieval (`BM25 + pgvector`)**: Combined Postgres full-text search with dense embeddings using Reciprocal Rank Fusion (RRF) so exact error codes and semantic queries reinforce each other.
-2. **Typed Citation Contract**: Constrained model output to a structured schema where every claim must reference an explicit chunk ID from the retrieved context.
-3. **Abstention Gate**: When reranked evidence falls below a calibrated threshold, the pipeline declines to guess and surfaces the closest matching source documents instead.
+1. **Hybrid Retrieval (`BM25 + pgvector`)**: Fused Postgres full-text search with dense embeddings using Reciprocal Rank Fusion (RRF) so exact error codes and semantic queries reinforce each other.
+2. **Typed Citation Contract**: Constrained LLM output to a strict JSON schema requiring explicit `chunk_ids` per claim.
+3. **Abstention Gate**: Declines to guess when reranked evidence falls below threshold `0.62`, surfacing the closest matching documents instead.
 
 ```python
 from pydantic import BaseModel
@@ -49,8 +61,17 @@ class AnswerPayload(BaseModel):
     reason: str | None = None
 ```
 
-## Outcome
+## Verification & Results
 
-- **Retrieval precision**: Improved top-5 recall by pairing lexical rank with semantic similarity and lightweight cross-encoder reranking.
-- **Auditability**: Reviewers can inspect the exact source span behind any generated claim in a single click.
-- **Template note**: Replace this sample entry in `src/content/projects/citation-rag-engine.md` with your real case study and links.
+Benchmarked against a curated 400-query golden evaluation set mixing policy lookups, table references, and unanswerable adversarial questions.
+
+| Strategy | Ungrounded Rate | Top-5 Recall | Median TTFT |
+| :--- | :--- | :--- | :--- |
+| Dense only | 16.2% | 78.5% | 620 ms |
+| Hybrid RRF | 7.1% | 91.0% | 790 ms |
+| RRF + Abstention gate | 1.8% | 91.0% | 860 ms |
+
+## Takeaways
+
+- Adding a lightweight abstention gate eliminated most hallucinations at only `+70 ms` over pure hybrid retrieval.
+- Replace this sample file with your real case study in `src/content/projects/citation-rag-engine.md`.
