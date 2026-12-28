@@ -13,7 +13,10 @@ const { projects, totalCount } = Astro.props;
 <section id="work" class="scroll-mt-20 border-t border-border py-10 sm:py-16">
   <div class="mx-auto max-w-[48rem] px-5 sm:px-8">
     <div class="flex items-baseline justify-between gap-4">
-      <h2 class="text-sm font-medium text-ink">Selected work</h2>
+      <h2 class="flex items-baseline gap-2.5 text-sm font-medium text-ink">
+        <span class="font-mono text-xs font-normal text-accent/80 tabular-nums" aria-hidden="true">01</span>
+        <span>Selected work</span>
+      </h2>
       <a
         href={withBase('/projects/')}
         class="group inline-flex items-center gap-1.5 text-sm text-ink-muted tabular-nums transition-colors duration-150 hover:text-ink"

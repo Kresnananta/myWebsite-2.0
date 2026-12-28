@@ -1,6 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
-import ContactSection from '../components/astro/ContactSection.astro';
+import ContactFooterBand from '../components/astro/ContactFooterBand.astro';
 import EducationSection from '../components/astro/EducationSection.astro';
 import ExperienceSection from '../components/astro/ExperienceSection.astro';
 import FeaturedProjectsGrid from '../components/astro/FeaturedProjectsGrid.astro';
@@ -35,5 +35,5 @@ const featuredItems: ProjectSummary[] = selectedProjects.map((project) => ({
   <ExperienceSection />
   <EducationSection />
   <StackSection />
-  <ContactSection />
+  <ContactFooterBand slot="closing-band" />
 </BaseLayout>

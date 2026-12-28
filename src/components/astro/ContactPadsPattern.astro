@@ -1,0 +1,58 @@
+---
+interface Props {
+  patternId: string;
+  class?: string;
+  dataSpotlight?: boolean;
+}
+
+const { patternId, class: className = '', dataSpotlight = false } = Astro.props;
+---
+
+<svg
+  aria-hidden="true"
+  class={className}
+  data-contact-pads-spotlight={dataSpotlight ? '' : undefined}
+  width="100%"
+  height="100%"
+  xmlns="http://www.w3.org/2000/svg"
+>
+  <defs>
+    <pattern id={patternId} width="144" height="144" patternUnits="userSpaceOnUse">
+      <!-- Plated BGA contact pad rings -->
+      <g fill="var(--color-bg)" stroke="currentColor" stroke-width="0.95">
+        <circle cx="24" cy="24" r="2.2" />
+        <circle cx="72" cy="24" r="2.2" />
+        <circle cx="120" cy="24" r="2.2" />
+        <circle cx="24" cy="72" r="2.2" />
+        <circle cx="120" cy="72" r="2.2" />
+        <circle cx="24" cy="120" r="2.2" />
+        <circle cx="72" cy="120" r="2.2" />
+        <circle cx="120" cy="120" r="2.2" />
+      </g>
+
+      <!-- Tiny micro-via dots -->
+      <g fill="currentColor" opacity="0.7">
+        <circle cx="48" cy="48" r="1" />
+        <circle cx="96" cy="48" r="1" />
+        <circle cx="48" cy="96" r="1" />
+        <circle cx="96" cy="96" r="1" />
+      </g>
+
+      <!-- Center PCB fiducial crosshair -->
+      <g fill="none" stroke="currentColor" stroke-linecap="square" opacity="0.85">
+        <circle cx="72" cy="72" r="5.5" stroke-width="0.75" />
+        <path d="M 68 72 H 76 M 72 68 V 76" stroke-width="0.85" />
+      </g>
+
+      <!-- Seamless corner fiducial ticks -->
+      <g fill="none" stroke="currentColor" stroke-width="0.75" opacity="0.55">
+        <path d="M 0 4 V 0 H 4" />
+        <path d="M 140 0 H 144 V 4" />
+        <path d="M 0 140 V 144 H 4" />
+        <path d="M 140 144 H 144 V 140" />
+      </g>
+    </pattern>
+  </defs>
+
+  <rect width="100%" height="100%" fill={`url(#${patternId})`} />
+</svg>

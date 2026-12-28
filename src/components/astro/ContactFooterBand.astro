@@ -1,0 +1,66 @@
+---
+import ContactPadsPattern from './ContactPadsPattern.astro';
+import ContactSection from './ContactSection.astro';
+import Footer from './Footer.astro';
+---
+
+<div data-contact-pads-surface class="relative overflow-hidden border-t border-border bg-bg">
+  <div aria-hidden="true" class="contact-pads-mask pointer-events-none absolute inset-0">
+    <ContactPadsPattern
+      patternId="contact-pads-base"
+      class="contact-pads-base absolute inset-0 h-full w-full"
+    />
+    <ContactPadsPattern
+      patternId="contact-pads-spotlight"
+      dataSpotlight={true}
+      class="contact-pads-spotlight absolute inset-0 h-full w-full"
+    />
+  </div>
+
+  <div class="relative z-10">
+    <ContactSection embedded={true} />
+    <Footer />
+  </div>
+
+  <script>
+    const canTrackPointer =
+      window.matchMedia('(hover: hover) and (pointer: fine)').matches &&
+      !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (canTrackPointer) {
+      const surface = document.querySelector<HTMLElement>('[data-contact-pads-surface]');
+      const spotlight = document.querySelector<SVGElement>('[data-contact-pads-spotlight]');
+
+      if (surface && spotlight) {
+        let frameId: number | null = null;
+        let clientX = 0;
+        let clientY = 0;
+
+        const updatePosition = () => {
+          frameId = null;
+          const rect = surface.getBoundingClientRect();
+          spotlight.style.setProperty('--contact-mx', `${clientX - rect.left}px`);
+          spotlight.style.setProperty('--contact-my', `${clientY - rect.top}px`);
+          spotlight.dataset.active = 'true';
+        };
+
+        surface.addEventListener('pointermove', (event) => {
+          if (event.pointerType === 'touch') return;
+          clientX = event.clientX;
+          clientY = event.clientY;
+          if (frameId === null) {
+            frameId = window.requestAnimationFrame(updatePosition);
+          }
+        });
+
+        surface.addEventListener('pointerleave', () => {
+          if (frameId !== null) {
+            window.cancelAnimationFrame(frameId);
+            frameId = null;
+          }
+          spotlight.dataset.active = 'false';
+        });
+      }
+    }
+  </script>
+</div>

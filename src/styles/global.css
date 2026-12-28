@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   --color-bg: #0e0e10;
   --color-surface: #16161a;
@@ -95,6 +95,41 @@
   }
 }
 
+.contact-pads-mask {
+  mask-image: radial-gradient(ellipse 92% 95% at 50% 85%, black 24%, transparent 94%);
+  -webkit-mask-image: radial-gradient(ellipse 92% 95% at 50% 85%, black 24%, transparent 94%);
+}
+
+.contact-pads-base {
+  color: rgb(237 237 239 / 0.085);
+}
+
+.contact-pads-spotlight {
+  color: color-mix(in srgb, var(--color-accent) 44%, transparent);
+  opacity: 0;
+  transition: opacity 220ms var(--ease-out);
+  mask-image: radial-gradient(
+    210px circle at var(--contact-mx, -999px) var(--contact-my, -999px),
+    black 0%,
+    transparent 100%
+  );
+  -webkit-mask-image: radial-gradient(
+    210px circle at var(--contact-mx, -999px) var(--contact-my, -999px),
+    black 0%,
+    transparent 100%
+  );
+}
+
+.contact-pads-spotlight[data-active='true'] {
+  opacity: 1;
+}
+
+@media (hover: none), (prefers-reduced-motion: reduce) {
+  .contact-pads-spotlight {
+    display: none;
+  }
+}
+
 dialog:modal {
   overscroll-behavior: contain;
 }
@@ -132,8 +167,13 @@ dialog::backdrop {
 
 .gallery-progress-fill {
   animation-name: gallery-progress;
+  animation-duration: 4500ms;
   animation-timing-function: linear;
   animation-fill-mode: forwards;
+}
+
+.gallery-progress-fill[data-paused='true'] {
+  animation-play-state: paused;
 }
 
 .site-menu-toggle {
