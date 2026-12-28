@@ -26,7 +26,7 @@ const {
   structuredData,
 } = Astro.props;
 
-const pageTitle = title ? `${title} — ${SITE.name}` : `${SITE.name} — ${SITE.role}`;
+const pageTitle = title ? `${title} | ${SITE.name}` : `${SITE.name} | ${SITE.role}`;
 const canonicalUrl =
   !noindex && Astro.site ? new URL(withBase(canonicalPath), Astro.site).toString() : undefined;
 const ogImageUrl =
