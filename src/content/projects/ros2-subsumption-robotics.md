@@ -24,9 +24,9 @@ metrics:
   - label: "Min clearance"
     value: "0.260 m (0 hits)"
 # Uncomment and fill in your real URLs:
-# links:
-#   - label: "GitHub"
-#     url: "https://github.com/Kresnananta/YOUR_REPO"
+links:
+  - label: "GitHub"
+    url: "https://github.com/Kresnananta/Subsumption"
 #   - label: "Live demo"
 #     url: "https://YOUR_DEMO_URL"
 gallery:

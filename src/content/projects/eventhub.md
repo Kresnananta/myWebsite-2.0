@@ -11,9 +11,9 @@ stack:
   - "TypeScript"
   - "REST APIs"
 # Uncomment and fill in your real URLs:
-# links:
-#   - label: "GitHub"
-#     url: "https://github.com/Kresnananta/YOUR_REPO"
+links:
+  - label: "GitHub"
+    url: "https://github.com/Kresnananta/EventHub-Basdat"
 #   - label: "Live demo"
 #     url: "https://YOUR_DEMO_URL"
 featured: false

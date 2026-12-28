@@ -10,9 +10,9 @@ stack:
   - "SFML"
   - "OOP"
 # Uncomment and fill in your real URLs:
-# links:
-#   - label: "GitHub"
-#     url: "https://github.com/Kresnananta/YOUR_REPO"
+links:
+  - label: "GitHub"
+    url: "https://github.com/Kresnananta/Galaxium-Space-Shooter"
 #   - label: "Live demo"
 #     url: "https://YOUR_DEMO_URL"
 featured: false

@@ -10,9 +10,9 @@ stack:
   - "Data Structures"
   - "Graph Theory"
 # Uncomment and fill in your real URLs:
-# links:
-#   - label: "GitHub"
-#     url: "https://github.com/Kresnananta/YOUR_REPO"
+links:
+  - label: "GitHub"
+    url: "https://github.com/Kresnananta/MapGraph"
 #   - label: "Live demo"
 #     url: "https://YOUR_DEMO_URL"
 featured: false

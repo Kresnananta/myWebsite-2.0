@@ -19,9 +19,9 @@ metrics:
   - label: "Sync"
     value: "Firebase real-time"
 # Uncomment and fill in your real URLs:
-# links:
-#   - label: "GitHub"
-#     url: "https://github.com/Kresnananta/YOUR_REPO"
+links:
+  - label: "GitHub"
+    url: "https://github.com/Kresnananta/FlexiNodes"
 #   - label: "Live demo"
 #     url: "https://YOUR_DEMO_URL"
 featured: false

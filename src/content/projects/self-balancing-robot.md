@@ -23,13 +23,20 @@ metrics:
     value: "6 / 6 segments"
   - label: "Partitioning"
     value: "Dual-core FreeRTOS"
-# Uncomment and fill in your real URLs:
-# links:
-#   - label: "GitHub"
-#     url: "https://github.com/Kresnananta/YOUR_REPO"
+links:
+  - label: "GitHub"
+    url: "https://github.com/Kresnananta/Self-Balancing-Robot"
 #   - label: "Live demo"
 #     url: "https://YOUR_DEMO_URL"
-cover: "../../assets/projects/self-balance-robot/robot.jpg"
+gallery:
+  - src: "../../assets/projects/self-balance-robot/robot.jpg"
+    title: "Modular 3D-printed hardware"
+    description: "Stacked chassis housing the battery pack, ESP32 and TB6612FNG perfboard electronics, bottom-mounted MPU-6050 IMU, and dual TT geared motors."
+    alt: "Two-wheeled self-balancing robot with 3D-printed frame, ESP32 electronics deck, MPU-6050 IMU, and dual geared motors"
+  - src: "../../assets/projects/self-balance-robot/team.jpg"
+    title: "Team & live wireless controller"
+    description: "Lab showcase of the assembled ESP32 self-balancing robot alongside the smartphone browser interface for wireless control and live PID tuning."
+    alt: "Three team members in the lab holding the self-balancing robot and a smartphone displaying the wireless controller UI"
 featured: false
 order: 5
 draft: false

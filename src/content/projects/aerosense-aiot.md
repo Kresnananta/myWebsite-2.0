@@ -25,9 +25,9 @@ metrics:
   - label: "LoRa range"
     value: "Up to 1 km"
 # Uncomment and fill in your real URLs:
-# links:
-#   - label: "GitHub"
-#     url: "https://github.com/Kresnananta/YOUR_REPO"
+links:
+  - label: "GitHub"
+    url: "https://github.com/Kresnananta/AEROSENSE"
 #   - label: "Live demo"
 #     url: "https://YOUR_DEMO_URL"
 featured: true

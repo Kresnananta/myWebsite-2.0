@@ -26,9 +26,9 @@ metrics:
   - label: "SFM freezes"
     value: "0"
 # Uncomment and fill in your real URLs:
-# links:
-#   - label: "GitHub"
-#     url: "https://github.com/Kresnananta/YOUR_REPO"
+links:
+  - label: "GitHub"
+    url: "https://github.com/Kresnananta/SocialNav-Lite3"
 #   - label: "Live demo"
 #     url: "https://YOUR_DEMO_URL"
 gallery:
