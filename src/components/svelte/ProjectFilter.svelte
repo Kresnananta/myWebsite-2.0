@@ -38,13 +38,13 @@
       aria-label="Filter projects by category"
     >
       {#each categories as category}
-        {@const active = selected === category}
+        {const active = $derived(selected === category)}
         <button
           type="button"
           aria-pressed={active}
           onclick={() => (selected = category)}
           class={active
-            ? 'cursor-pointer rounded-md bg-surface px-3 py-1.5 text-xs font-medium text-ink ring-1 ring-inset ring-accent/50 transition-colors duration-150'
+            ? 'cursor-pointer rounded-md bg-accent/12 px-3 py-1.5 text-xs font-medium text-accent ring-1 ring-inset ring-accent/40 transition-colors duration-150'
             : 'cursor-pointer rounded-md px-3 py-1.5 text-xs font-medium text-ink-muted transition-colors duration-150 hover:bg-surface/60 hover:text-ink'}
         >
           {category}

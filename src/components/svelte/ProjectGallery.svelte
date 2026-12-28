@@ -1,6 +1,7 @@
 <script lang="ts">
   export interface GalleryItem {
     thumbSrc: string;
+    thumbSrcSet?: string;
     fullSrc: string;
     width?: number;
     height?: number;
@@ -14,8 +15,6 @@
   }
 
   let { items }: Props = $props();
-
-  const AUTOPLAY_MS = 4500;
 
   const isCarousel = $derived(items.length > 2);
 
@@ -365,10 +364,13 @@
             >
               <img
                 src={item.thumbSrc}
+                srcset={item.thumbSrcSet}
+                sizes="(max-width: 639px) 88vw, 384px"
                 alt={item.alt}
                 width={item.width}
                 height={item.height}
-                loading="lazy"
+                loading={index < 2 ? 'eager' : 'lazy'}
+                fetchpriority={index === 0 ? 'high' : index >= 2 ? 'low' : undefined}
                 decoding="async"
                 class="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02]"
               />
@@ -385,7 +387,7 @@
 
       <div class="mt-3 flex items-center justify-center gap-1" aria-label="Choose a photo">
         {#each items as _, index (index)}
-          {@const isActive = index === currentSlide}
+          {const isActive = $derived(index === currentSlide)}
           <button
             type="button"
             onclick={() => goToSlide(index)}
@@ -403,8 +405,7 @@
                   {#key `${currentSlide}:${progressKey}`}
                     <span
                       class="gallery-progress-fill block h-full w-full origin-left rounded-full bg-accent"
-                      style:animation-duration={`${AUTOPLAY_MS}ms`}
-                      style:animation-play-state={isTimerPaused ? 'paused' : 'running'}
+                      data-paused={isTimerPaused ? 'true' : undefined}
                       onanimationend={handleTimerComplete}
                     ></span>
                   {/key}
@@ -440,10 +441,13 @@
         >
           <img
             src={item.thumbSrc}
+            srcset={item.thumbSrcSet}
+            sizes={items.length === 2 ? '(max-width: 639px) 92vw, 384px' : '(max-width: 639px) 92vw, 704px'}
             alt={item.alt}
             width={item.width}
             height={item.height}
-            loading="lazy"
+            loading="eager"
+            fetchpriority={index === 0 ? 'high' : undefined}
             decoding="async"
             class="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02]"
           />
@@ -509,12 +513,12 @@
             </div>
 
             <div class="mt-5 flex-1 overflow-y-auto">
-              <h1
+              <h2
                 id="gallery-lightbox-title"
                 class="text-lg font-medium tracking-[-0.015em] leading-snug text-ink"
               >
                 {activeItem.title}
-              </h1>
+              </h2>
               <p class="mt-3 text-sm leading-6 text-ink-muted">
                 {activeItem.description}
               </p>

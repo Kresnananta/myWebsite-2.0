@@ -1,14 +1,28 @@
 ---
 import { SITE, SOCIAL_LINKS } from '../../data/site';
 import { withBase } from '../../utils/url';
-import CopyEmail from '../svelte/CopyEmail.svelte';
+import CopyEmailButton from './CopyEmailButton.astro';
 
+interface Props {
+  embedded?: boolean;
+}
+
+const { embedded = false } = Astro.props;
 const socialProfiles = SOCIAL_LINKS.filter((link) => link.id !== 'email');
 ---
 
-<section id="contact" class="scroll-mt-20 border-t border-border pt-10 pb-8 sm:pt-16 sm:pb-12">
+<section
+  id="contact"
+  aria-labelledby="contact-heading"
+  class={embedded
+    ? 'scroll-mt-20 pt-10 pb-8 sm:pt-16 sm:pb-12'
+    : 'scroll-mt-20 border-t border-border pt-10 pb-8 sm:pt-16 sm:pb-12'}
+>
   <div class="mx-auto max-w-[48rem] px-5 sm:px-8">
-    <h2 class="text-sm font-medium text-ink">Contact</h2>
+    <h2 id="contact-heading" class="flex items-baseline gap-2.5 text-sm font-medium text-ink">
+      <span class="font-mono text-xs font-normal text-accent/80 tabular-nums" aria-hidden="true">05</span>
+      <span>Contact</span>
+    </h2>
 
     <p class="mt-3 max-w-[34rem] text-[15px] leading-7 text-ink-muted">
       Hiring, or have a project in mind? Send me an email. I'm open to full-time roles and freelance work.
@@ -17,12 +31,12 @@ const socialProfiles = SOCIAL_LINKS.filter((link) => link.id !== 'email');
     <div class="mt-5 flex flex-wrap items-center gap-1.5">
       <a
         href={`mailto:${SITE.email}`}
-        class="inline-flex min-h-[44px] items-center font-mono text-sm text-ink underline decoration-border-strong underline-offset-4 transition-colors duration-150 hover:decoration-accent sm:min-h-[36px] sm:text-[15px]"
+        class="inline-flex min-h-[44px] items-center font-mono text-sm text-ink underline decoration-accent/65 underline-offset-4 transition-colors duration-150 hover:decoration-accent sm:min-h-[36px] sm:text-[15px]"
       >
         {SITE.email}
       </a>
 
-      <CopyEmail email={SITE.email} variant="icon" client:idle />
+      <CopyEmailButton email={SITE.email} />
     </div>
 
     <div class="-ml-3 mt-3 flex flex-wrap items-center gap-1">
