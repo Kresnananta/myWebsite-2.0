@@ -2,6 +2,7 @@
 import { getImage, Image } from 'astro:assets';
 import { getCollection, render } from 'astro:content';
 import ProjectGallery, { type GalleryItem } from '../../components/svelte/ProjectGallery.svelte';
+import { SITE } from '../../data/site';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { withBase } from '../../utils/url';
 
@@ -84,13 +85,15 @@ const galleryItems: GalleryItem[] = await Promise.all(
       };
     }
 
-    const [thumb, full] = await Promise.all([
+    const [thumbSm, thumbLg, full] = await Promise.all([
+      getImage({ src: item.src, width: 480, format: 'webp' }),
       getImage({ src: item.src, width: 960, format: 'webp' }),
       getImage({ src: item.src, width: 1600, format: 'webp' }),
     ]);
 
     return {
-      thumbSrc: thumb.src,
+      thumbSrc: thumbLg.src,
+      thumbSrcSet: `${thumbSm.src} 480w, ${thumbLg.src} 960w`,
       fullSrc: full.src,
       width: item.src.width,
       height: item.src.height,
@@ -100,6 +103,67 @@ const galleryItems: GalleryItem[] = await Promise.all(
     };
   })
 );
+
+const homeUrl = Astro.site ? new URL(withBase('/'), Astro.site).toString() : undefined;
+const projectsUrl = Astro.site ? new URL(withBase('/projects/'), Astro.site).toString() : undefined;
+const pageUrl = Astro.site
+  ? new URL(withBase(`/projects/${project.id}/`), Astro.site).toString()
+  : undefined;
+const primaryImageUrl =
+  Astro.site && galleryItems[0]
+    ? new URL(galleryItems[0].thumbSrc, Astro.site).toString()
+    : Astro.site && project.data.cover
+      ? new URL(project.data.cover.src, Astro.site).toString()
+      : undefined;
+
+const projectStructuredData =
+  homeUrl && projectsUrl && pageUrl
+    ? {
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'TechArticle',
+            '@id': `${pageUrl}#article`,
+            headline: project.data.title,
+            description: project.data.summary,
+            url: pageUrl,
+            datePublished: project.data.year,
+            about: project.data.category,
+            keywords: project.data.stack,
+            ...(primaryImageUrl ? { image: primaryImageUrl } : {}),
+            author: {
+              '@type': 'Person',
+              '@id': `${homeUrl}#person`,
+              name: SITE.fullName,
+              url: homeUrl,
+            },
+          },
+          {
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              {
+                '@type': 'ListItem',
+                position: 1,
+                name: 'Home',
+                item: homeUrl,
+              },
+              {
+                '@type': 'ListItem',
+                position: 2,
+                name: 'Projects',
+                item: projectsUrl,
+              },
+              {
+                '@type': 'ListItem',
+                position: 3,
+                name: project.data.title,
+                item: pageUrl,
+              },
+            ],
+          },
+        ],
+      }
+    : undefined;
 ---
 
 <BaseLayout
@@ -107,6 +171,7 @@ const galleryItems: GalleryItem[] = await Promise.all(
   description={project.data.summary}
   canonicalPath={`/projects/${project.id}/`}
   ogType="article"
+  structuredData={projectStructuredData}
 >
   <div class="mx-auto w-full max-w-[48rem] px-5 pt-8 pb-14 sm:px-8 sm:pt-16 sm:pb-20">
     <a
@@ -128,7 +193,7 @@ const galleryItems: GalleryItem[] = await Promise.all(
           project.data.status && (
             <>
               <span aria-hidden="true">·</span>
-              <span class="text-ink-muted">{project.data.status}</span>
+              <span class="text-accent/90">{project.data.status}</span>
             </>
           )
         }
@@ -199,6 +264,10 @@ const galleryItems: GalleryItem[] = await Promise.all(
             <Image
               src={project.data.cover}
               alt={project.data.title}
+              widths={[480, 960, 1440]}
+              sizes="(max-width: 768px) calc(100vw - 2.5rem), 704px"
+              loading="eager"
+              fetchpriority="high"
               class="h-auto w-full object-cover"
             />
           </figure>

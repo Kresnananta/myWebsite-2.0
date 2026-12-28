@@ -1,7 +1,10 @@
 ---
+import '@fontsource-variable/geist';
+import '@fontsource-variable/geist-mono';
+import geistLatinWoff2 from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
 import Footer from '../components/astro/Footer.astro';
 import Header from '../components/astro/Header.astro';
-import { SITE, SOCIAL_LINKS } from '../data/site';
+import { CAPABILITIES, SITE, SOCIAL_LINKS } from '../data/site';
 import { withBase } from '../utils/url';
 import '../styles/global.css';
 
@@ -11,6 +14,7 @@ interface Props {
   canonicalPath?: string;
   ogType?: 'website' | 'article';
   noindex?: boolean;
+  structuredData?: Record<string, unknown>;
 }
 
 const {
@@ -19,6 +23,7 @@ const {
   canonicalPath = Astro.url.pathname,
   ogType = 'website',
   noindex = false,
+  structuredData,
 } = Astro.props;
 
 const pageTitle = title ? `${title} — ${SITE.name}` : `${SITE.name} — ${SITE.role}`;
@@ -26,24 +31,62 @@ const canonicalUrl =
   !noindex && Astro.site ? new URL(withBase(canonicalPath), Astro.site).toString() : undefined;
 const ogImageUrl =
   !noindex && Astro.site ? new URL(withBase('/og-image.png'), Astro.site).toString() : undefined;
+const homeUrl = Astro.site ? new URL(withBase('/'), Astro.site).toString() : undefined;
 
-const personSchema =
-  !noindex && canonicalPath === '/'
-    ? JSON.stringify({
+function serializeJsonLd(data: Record<string, unknown>): string {
+  return JSON.stringify(data).replace(/</g, '\\u003c');
+}
+
+const homepageSchema =
+  !noindex && canonicalPath === '/' && canonicalUrl && homeUrl
+    ? {
         '@context': 'https://schema.org',
-        '@type': 'Person',
-        name: SITE.fullName,
-        alternateName: SITE.name,
-        jobTitle: SITE.role,
-        email: `mailto:${SITE.email}`,
+        '@type': 'ProfilePage',
+        '@id': `${homeUrl}#profilepage`,
         url: canonicalUrl,
-        alumniOf: {
-          '@type': 'CollegeOrUniversity',
-          name: 'Institut Teknologi Sepuluh Nopember',
+        name: pageTitle,
+        description,
+        mainEntity: {
+          '@type': 'Person',
+          '@id': `${homeUrl}#person`,
+          name: SITE.fullName,
+          alternateName: SITE.name,
+          jobTitle: SITE.role,
+          description: SITE.description,
+          url: homeUrl,
+          ...(ogImageUrl ? { image: ogImageUrl } : {}),
+          address: {
+            '@type': 'PostalAddress',
+            addressLocality: 'Surabaya',
+            addressCountry: 'ID',
+          },
+          worksFor: {
+            '@type': 'Organization',
+            name: 'FounderHub',
+          },
+          alumniOf: {
+            '@type': 'CollegeOrUniversity',
+            name: 'Institut Teknologi Sepuluh Nopember',
+          },
+          knowsAbout: Array.from(
+            new Set([
+              'Chip Design',
+              'Digital IC Design',
+              'Robotics',
+              'Embedded Systems',
+              ...CAPABILITIES.flatMap((group) => group.items),
+            ])
+          ),
+          award: [
+            'Honorable Mention PERURI Chip Hackathon (2026)',
+            'Finalist GEMASTIK XIX IoT (2026)',
+          ],
+          sameAs: SOCIAL_LINKS.filter((s) => !s.href.startsWith('mailto:')).map((s) => s.href),
         },
-        sameAs: SOCIAL_LINKS.filter((s) => !s.href.startsWith('mailto:')).map((s) => s.href),
-      })
+      }
     : undefined;
+
+const jsonLdPayload = !noindex ? (structuredData ?? homepageSchema) : undefined;
 ---
 
 <!doctype html>
@@ -52,6 +95,7 @@ const personSchema =
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#0E0E10" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="generator" content={Astro.generator} />
 
     <title>{pageTitle}</title>
@@ -60,6 +104,7 @@ const personSchema =
     {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
 
     <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+    <link rel="preload" href={geistLatinWoff2} as="font" type="font/woff2" crossorigin />
 
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
@@ -73,14 +118,7 @@ const personSchema =
     <meta name="twitter:description" content={description} />
     {ogImageUrl && <meta name="twitter:image" content={ogImageUrl} />}
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap"
-    />
-
-    {personSchema && <script type="application/ld+json" set:html={personSchema} />}
+    {jsonLdPayload && <script type="application/ld+json" set:html={serializeJsonLd(jsonLdPayload)} />}
   </head>
   <body id="top">
     <a
@@ -96,6 +134,6 @@ const personSchema =
       <slot />
     </main>
 
-    <Footer />
+    {Astro.slots.has('closing-band') ? <slot name="closing-band" /> : <Footer />}
   </body>
 </html>
