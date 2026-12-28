@@ -6,9 +6,8 @@ import tailwindcss from '@tailwindcss/vite';
 
 // https://astro.build/config
 export default defineConfig({
-  // Temporary GitHub Pages project URL; swap to custom domain and remove `base` when ready
-  site: 'https://kresnananta.github.io',
-  base: '/myWebsite-2.0',
+  // Custom domain hosted on GitHub Pages
+  site: 'https://kresnaananta.dev',
   trailingSlash: 'always',
   prefetch: true,
   integrations: [

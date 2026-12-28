@@ -4,7 +4,7 @@ import { CAPABILITIES, EDUCATION, EXPERIENCE, HERO, SITE, SOCIAL_LINKS } from '.
 import { withBase } from '../utils/url';
 
 export const GET: APIRoute = async ({ site }) => {
-  const origin = site ?? new URL('https://kresnananta.github.io');
+  const origin = site ?? new URL('https://kresnaananta.dev');
   const abs = (path: string) => new URL(withBase(path), origin).toString();
 
   const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort(
