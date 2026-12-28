@@ -2,6 +2,9 @@
 import { HERO, SITE } from '../../data/site';
 import { withBase } from '../../utils/url';
 import HeroCircuitPattern from './HeroCircuitPattern.astro';
+
+const introParts = HERO.intro.split(SITE.fullName);
+const afterName = introParts.length === 2 ? introParts[1].split('UTC+7') : null;
 ---
 
 <section
@@ -28,7 +31,38 @@ import HeroCircuitPattern from './HeroCircuitPattern.astro';
     </h1>
 
     <p class="mt-4 max-w-[38rem] text-[15px] leading-7 text-ink-muted sm:mt-5 sm:text-base">
-      {HERO.intro}
+      {
+        afterName && afterName.length === 2 ? (
+          <>
+            {introParts[0]}
+            <span class="font-medium text-ink">{SITE.fullName}</span>
+            {afterName[0]}
+            <button
+              type="button"
+              id="utc-clock-trigger"
+              popovertarget="utc-clock-tooltip"
+              popovertargetaction="show"
+              aria-expanded="false"
+              {...({ interestfor: 'utc-clock-tooltip' } as Record<string, string>)}
+              class="inline cursor-pointer font-mono text-[0.92em] text-ink underline decoration-dotted decoration-accent/70 underline-offset-4 transition-colors duration-150 hover:decoration-accent"
+            >
+              UTC+7
+            </button>
+            <span
+              id="utc-clock-tooltip"
+              popover="hint"
+              role="tooltip"
+              class="utc-tooltip"
+            >
+              <span data-utc-clock-time class="text-ink tabular-nums">WIB · Surabaya</span>
+              <span data-utc-clock-delta class="text-ink-muted"></span>
+            </span>
+            {afterName[1]}
+          </>
+        ) : (
+          HERO.intro
+        )
+      }
     </p>
 
     <div class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 sm:mt-8">
@@ -36,9 +70,9 @@ import HeroCircuitPattern from './HeroCircuitPattern.astro';
         href={withBase(SITE.resumeUrl)}
         target="_blank"
         rel="noopener noreferrer"
-        class="inline-flex h-10 items-center gap-2 rounded-lg bg-ink px-4 text-sm font-medium text-bg transition-colors duration-150 hover:bg-ink/90 active:scale-[0.98]"
+        class="btn-resume-glint inline-flex h-10 items-center gap-2 rounded-lg bg-ink px-4 text-sm font-medium text-bg transition-transform duration-150 active:scale-[0.98]"
       >
-        <span>View resume</span>
+        <span class="relative z-10">View resume</span>
         <svg
           width="15"
           height="15"
@@ -48,6 +82,7 @@ import HeroCircuitPattern from './HeroCircuitPattern.astro';
           stroke-width="1.75"
           stroke-linecap="round"
           stroke-linejoin="round"
+          class="relative z-10"
           aria-hidden="true"
         >
           <path d="M7 17 17 7" />
@@ -109,6 +144,137 @@ import HeroCircuitPattern from './HeroCircuitPattern.astro';
           spotlight.dataset.active = 'false';
         });
       }
+    }
+
+    const utcTrigger = document.getElementById('utc-clock-trigger');
+    const utcTooltip = document.getElementById('utc-clock-tooltip');
+    const utcTimeEl = utcTooltip?.querySelector<HTMLElement>('[data-utc-clock-time]');
+    const utcDeltaEl = utcTooltip?.querySelector<HTMLElement>('[data-utc-clock-delta]');
+
+    if (utcTrigger && utcTooltip && utcTimeEl && utcDeltaEl) {
+      const hasNativePopover = Object.hasOwn(HTMLElement.prototype, 'popover');
+      const hasInterestFor = 'interestForElement' in HTMLButtonElement.prototype;
+      const hasAnchorPosition = CSS.supports('position-area: block-start');
+
+      const wibFormatter = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Jakarta',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false,
+      });
+
+      const updateClock = () => {
+        const now = new Date();
+        utcTimeEl.textContent = `${wibFormatter.format(now)} WIB · Surabaya`;
+
+        const diffHours = Math.round((420 + now.getTimezoneOffset()) / 60);
+        if (diffHours === 0) {
+          utcDeltaEl.textContent = '';
+        } else if (diffHours > 0) {
+          utcDeltaEl.textContent = ` · ${diffHours}h ahead`;
+        } else {
+          utcDeltaEl.textContent = ` · ${Math.abs(diffHours)}h behind`;
+        }
+      };
+
+      const positionFallback = () => {
+        if (hasAnchorPosition) return;
+        const rect = utcTrigger.getBoundingClientRect();
+        const tipRect = utcTooltip.getBoundingClientRect();
+        const gap = 8;
+        let top = rect.top - tipRect.height - gap;
+        if (top < gap) top = rect.bottom + gap;
+        const left = Math.min(
+          Math.max(gap, rect.left + rect.width / 2 - tipRect.width / 2),
+          window.innerWidth - tipRect.width - gap
+        );
+        utcTooltip.style.top = `${Math.round(top)}px`;
+        utcTooltip.style.left = `${Math.round(left)}px`;
+      };
+
+      // Switch hint -> auto on browsers lacking popover="hint" (e.g., Safari)
+      if (hasNativePopover) {
+        const probe = document.createElement('div');
+        probe.popover = 'hint';
+        if (probe.popover !== 'hint') {
+          document.addEventListener(
+            'beforetoggle',
+            (event) => {
+              const e = event as ToggleEvent;
+              if (e.target === utcTooltip && e.newState === 'open') {
+                utcTooltip.popover = 'auto';
+              }
+            },
+            true
+          );
+        }
+      }
+
+      let clockInterval: number | undefined;
+      let hideTimer: number | undefined;
+
+      const cancelHide = () => {
+        if (hideTimer !== undefined) {
+          window.clearTimeout(hideTimer);
+          hideTimer = undefined;
+        }
+      };
+
+      const openTooltip = () => {
+        cancelHide();
+        updateClock();
+        if (hasNativePopover) {
+          if (!utcTooltip.matches(':popover-open')) {
+            utcTooltip.showPopover();
+          }
+          positionFallback();
+        }
+      };
+
+      const closeTooltip = () => {
+        cancelHide();
+        if (hasNativePopover && utcTooltip.matches(':popover-open')) {
+          utcTooltip.hidePopover();
+        }
+      };
+
+      const scheduleClose = () => {
+        cancelHide();
+        hideTimer = window.setTimeout(closeTooltip, 120);
+      };
+
+      utcTooltip.addEventListener('toggle', (event) => {
+        const isOpen = (event as ToggleEvent).newState === 'open';
+        utcTrigger.setAttribute('aria-expanded', String(isOpen));
+        if (isOpen) {
+          updateClock();
+          positionFallback();
+          if (clockInterval === undefined) {
+            clockInterval = window.setInterval(updateClock, 15000);
+          }
+        } else if (clockInterval !== undefined) {
+          window.clearInterval(clockInterval);
+          clockInterval = undefined;
+        }
+      });
+
+      if (!hasInterestFor && hasNativePopover) {
+        utcTrigger.addEventListener('pointerenter', (event) => {
+          if (event.pointerType === 'touch') return;
+          openTooltip();
+        });
+        utcTrigger.addEventListener('pointerleave', scheduleClose);
+        utcTrigger.addEventListener('focus', openTooltip);
+        utcTrigger.addEventListener('blur', scheduleClose);
+        utcTooltip.addEventListener('pointerenter', cancelHide);
+        utcTooltip.addEventListener('pointerleave', scheduleClose);
+        utcTrigger.addEventListener('click', () => {
+          updateClock();
+          window.requestAnimationFrame(positionFallback);
+        });
+      }
+
+      updateClock();
     }
   </script>
 </section>

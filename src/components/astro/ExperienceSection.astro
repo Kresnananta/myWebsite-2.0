@@ -9,39 +9,50 @@ import { EXPERIENCE } from '../../data/site';
       <span>Experience</span>
     </h2>
 
-    <ol class="mt-5 space-y-6 sm:mt-6 sm:space-y-8">
+    <ol class="relative mt-5 space-y-6 border-l border-border pl-5 sm:mt-6 sm:space-y-8 sm:pl-6">
       {
-        EXPERIENCE.map((item) => (
-          <li>
-            <div class="flex flex-col justify-between gap-1 sm:flex-row sm:items-baseline sm:gap-4">
-              <h3 class="text-[15px] font-medium text-ink">
-                <span>{item.role}</span>
-                <span class="font-normal text-ink-muted"> · {item.organization}</span>
-                {item.location && (
-                  <span class="text-sm font-normal text-ink-subtle"> · {item.location}</span>
-                )}
-              </h3>
-              <span class="shrink-0 font-mono text-xs text-ink-subtle tabular-nums">
-                {
-                  item.period.endsWith('Present') ? (
-                    <>
-                      {item.period.slice(0, -'Present'.length)}
-                      <span class="text-accent">Present</span>
-                    </>
-                  ) : (
-                    item.period
-                  )
+        EXPERIENCE.map((item) => {
+          const isCurrent = item.period.endsWith('Present');
+          return (
+            <li class="relative">
+              <span
+                aria-hidden="true"
+                class={
+                  isCurrent
+                    ? 'absolute top-[0.55rem] -left-[calc(1.25rem+3.5px)] h-1.5 w-1.5 rounded-full bg-accent ring-4 ring-bg sm:-left-[calc(1.5rem+3.5px)]'
+                    : 'absolute top-[0.55rem] -left-[calc(1.25rem+3.5px)] h-1.5 w-1.5 rounded-full bg-border-strong ring-4 ring-bg sm:-left-[calc(1.5rem+3.5px)]'
                 }
-              </span>
-            </div>
+              />
+              <div class="flex flex-col justify-between gap-1 sm:flex-row sm:items-baseline sm:gap-4">
+                <h3 class="text-[15px] font-medium text-ink">
+                  <span>{item.role}</span>
+                  <span class="font-normal text-ink-muted"> · {item.organization}</span>
+                  {item.location && (
+                    <span class="text-sm font-normal text-ink-subtle"> · {item.location}</span>
+                  )}
+                </h3>
+                <span class="shrink-0 font-mono text-xs text-ink-subtle tabular-nums">
+                  {
+                    isCurrent ? (
+                      <>
+                        {item.period.slice(0, -'Present'.length)}
+                        <span class="text-accent">Present</span>
+                      </>
+                    ) : (
+                      item.period
+                    )
+                  }
+                </span>
+              </div>
 
-            <ul class="mt-2.5 list-disc space-y-1.5 pl-4 text-sm leading-6 text-ink-muted marker:text-ink-subtle/60">
-              {item.highlights.map((point) => (
-                <li>{point}</li>
-              ))}
-            </ul>
-          </li>
-        ))
+              <ul class="mt-2.5 list-disc space-y-1.5 pl-4 text-sm leading-6 text-ink-muted marker:text-ink-subtle/60">
+                {item.highlights.map((point) => (
+                  <li>{point}</li>
+                ))}
+              </ul>
+            </li>
+          );
+        })
       }
     </ol>
   </div>

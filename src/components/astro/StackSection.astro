@@ -9,12 +9,12 @@ import { CAPABILITIES } from '../../data/site';
       <span>Stack</span>
     </h2>
 
-    <dl class="mt-5 space-y-3.5 sm:mt-6 sm:space-y-4">
+    <dl class="mt-5 grid grid-cols-1 gap-x-10 gap-y-5 sm:mt-6 sm:grid-cols-2 sm:gap-y-7">
       {
         CAPABILITIES.map((group) => (
-          <div class="grid grid-cols-1 gap-1 sm:grid-cols-[10rem_1fr] sm:gap-6">
-            <dt class="text-sm text-ink-subtle">{group.domain}</dt>
-            <dd class="text-sm leading-6 text-ink-muted">{group.items.join(', ')}</dd>
+          <div>
+            <dt class="text-[15px] font-medium text-ink">{group.domain}</dt>
+            <dd class="mt-1.5 text-sm leading-6 text-ink-muted">{group.items.join(', ')}</dd>
           </div>
         ))
       }

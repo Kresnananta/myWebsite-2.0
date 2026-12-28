@@ -176,6 +176,74 @@ dialog::backdrop {
   animation-play-state: paused;
 }
 
+.btn-resume-glint {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition: color 220ms var(--ease-out), transform 150ms var(--ease-out);
+}
+
+.btn-resume-glint::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 1;
+  background-color: var(--color-accent);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 340ms var(--ease-out);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .btn-resume-glint:hover,
+  .btn-resume-glint:focus-visible {
+    color: #fff;
+  }
+
+  .btn-resume-glint:hover::after,
+  .btn-resume-glint:focus-visible::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+}
+
+.utc-tooltip {
+  padding: 0.375rem 0.625rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--color-border-strong);
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.25;
+  white-space: nowrap;
+  box-shadow: 0 12px 28px rgb(0 0 0 / 0.45);
+}
+
+@supports (position-area: block-start) {
+  .utc-tooltip {
+    inset: auto;
+    margin: 0 0 0.5rem 0;
+    position-area: block-start;
+    position-try-fallbacks: flip-block;
+  }
+}
+
+@supports not (position-area: block-start) {
+  .utc-tooltip {
+    position: fixed;
+    margin: 0;
+  }
+}
+
+@supports not selector(:popover-open) {
+  .utc-tooltip[popover]:not(.\:popover-open) {
+    display: none;
+  }
+}
+
 .site-menu-toggle {
   anchor-name: --site-menu-toggle;
 }

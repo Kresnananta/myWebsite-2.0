@@ -40,19 +40,19 @@ export const SITE = {
   name: 'Kresnananta',
   fullName: 'Anak Agung Ngurah Agung Kresna Ananta',
   handle: 'Kresnananta',
-  role: 'Chip design, AI & systems engineering',
+  role: 'Software, AI & digital hardware engineering',
   location: 'Surabaya, Indonesia (UTC+7)',
   email: 'akresnaananta@gmail.com',
   description:
-    'Computer Engineering undergraduate at ITS focused on digital IC / chip design, AI pipelines, and production web systems.',
+    'Computer Engineering undergraduate at ITS building production web apps, AI pipelines, and embedded systems, while growing into digital IC and chip design.',
   // Path or URL to your CV/Resume PDF (e.g. '/resume.pdf').
   resumeUrl: '/resume.pdf',
 } as const;
 
 export const HERO = {
-  headline: 'Chip design, AI & systems engineering',
+  headline: 'Software, AI & digital hardware engineering',
   intro:
-    'Computer Engineering undergraduate at ITS (Surabaya, UTC+7) focused on digital IC design, AI pipelines, and production web systems. Open to engineering internships, full-time roles, and select freelance work.',
+    "Hi, I'm Anak Agung Ngurah Agung Kresna Ananta, a Computer Engineering undergraduate at ITS (Surabaya, UTC+7). I build production web applications, AI pipelines, and embedded systems, while actively growing into digital IC and chip design. Open to internships, full-time roles, and freelance projects.",
 } as const;
 
 export const NAV_LINKS: NavLink[] = [
